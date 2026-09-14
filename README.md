@@ -92,9 +92,6 @@ This project is open source and available under the MIT License.
 
 Contributions are welcome! Feel free to submit pull requests or open issues to improve the project.
 
-## 💬 Contact & Support
-
-For questions or feedback, please open an issue on the [GitHub repository](https://github.com/julianver200/Pomodoro-Timer).
 
 ---
 
