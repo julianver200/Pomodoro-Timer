@@ -76,7 +76,7 @@ export const MAX_CUE_LENGTH = 80
 
 const clean = (text: string) => text.trim().slice(0, MAX_TASK_LENGTH)
 const cleanNote = (text: string) => text.trim().slice(0, MAX_NOTE_LENGTH)
-const cleanCue = (v: unknown): string | null => (typeof v === 'string' && v.trim().slice(0, MAX_CUE_LENGTH)) || null
+const cleanCue = (v: unknown): string | null => (typeof v === 'string' && v.trim().slice(0, MAX_CUE_LENGTH).trimEnd()) || null
 
 const withNotes = (list: Task[], id: string, notes: (t: Task) => Note[] | null): Task[] => {
   const target = list.find((t) => t.id === id)

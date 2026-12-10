@@ -204,6 +204,7 @@ function useInlineEdit(commit: (value: string) => void) {
       onChange: (e: { target: { value: string } }) => setValue(e.target.value),
       onBlur: () => finish(true, false),
       onKeyDown: (e: KeyboardEvent) => {
+        if (e.nativeEvent.isComposing) return // Enter confirms an input method's candidate, not the edit
         if (e.key === 'Enter') {
           e.preventDefault() // focus returns to the row's button; the same Enter must not click it
           finish(true, true)
@@ -298,6 +299,7 @@ function TaskItem({
             ref={cue.trigger}
             className="task__cue"
             title="Edit start cue"
+            aria-label={`When: ${task.cue}. Edit start cue for ${task.text}`}
             onClick={() => cue.open(task.cue ?? '')}
           >
             When: {task.cue}
@@ -316,7 +318,10 @@ function TaskItem({
             label={`Estimate: ${task.text}`}
           />
           {cueShown && !task.cue && (
-            <button type="button" ref={cue.trigger} className="link task__when" onClick={() => cue.open('')}>
+            <button type="button" ref={cue.trigger} className="link task__when"
+              aria-label={`When? Start cue for ${task.text}`}
+              onClick={() => cue.open('')}
+            >
               When?
             </button>
           )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CHIMES, notificationPermission, previewChime, requestNotifications } from '../lib/alerts'
-import { LIMITS, THEMES, sanitizeSettings, type Settings, type ThemeId } from '../settings/settings'
+import { LIMITS, PRESETS, THEMES, presetFor, sanitizeSettings, type Settings, type ThemeId } from '../settings/settings'
 
 const THEME_LABEL: Record<ThemeId, string> = {
   system: 'System',
@@ -62,7 +62,6 @@ export function SettingsDialog({ open, settings, onSave, onClose, onPreviewTheme
     onSave(next)
   }
 
-  const [minM, maxM] = LIMITS.minutes
   const [minI, maxI] = LIMITS.interval
   const blocked = permission === 'denied' || permission === 'unsupported'
 
@@ -91,9 +90,7 @@ export function SettingsDialog({ open, settings, onSave, onClose, onPreviewTheme
           </fieldset>
           <fieldset className="settings__group">
             <legend>Lengths (minutes)</legend>
-            <Num name="focusMin" label="Focus" value={settings.focusMin} min={minM} max={maxM} />
-            <Num name="shortMin" label="Short break" value={settings.shortMin} min={minM} max={maxM} />
-            <Num name="longMin" label="Long break" value={settings.longMin} min={minM} max={maxM} />
+            <LengthFields settings={settings} />
             <Num
               name="longBreakInterval"
               label="Long break after"
@@ -144,13 +141,73 @@ export function SettingsDialog({ open, settings, onSave, onClose, onPreviewTheme
   )
 }
 
-function Num(p: { name: string; label: string; value: number; min: number; max: number; suffix?: string }) {
+type NumProps = { name: string; label: string; min: number; max: number; suffix?: string } & (
+  | { value: number }
+  | { value: string; onChange: (value: string) => void }
+)
+
+/** A number field; uncontrolled unless it gets onChange. */
+function Num(p: NumProps) {
+  const value = 'onChange' in p ? { value: p.value, onChange: (e: { target: { value: string } }) => p.onChange(e.target.value) } : { defaultValue: p.value }
   return (
     <label className="field">
       <span>{p.label}</span>
-      <input className="input input--num" type="number" name={p.name} defaultValue={p.value} min={p.min} max={p.max} step={1} required />
+      <input className="input input--num" type="number" name={p.name} min={p.min} max={p.max} step={1} required {...value} />
       {p.suffix && <span className="field__suffix">{p.suffix}</span>}
     </label>
+  )
+}
+
+const LENGTHS = [
+  ['focusMin', 'Focus'],
+  ['shortMin', 'Short break'],
+  ['longMin', 'Long break'],
+] as const
+type LengthKey = (typeof LENGTHS)[number][0]
+
+/**
+ * The three lengths with one-click presets above them. Mounted with the form each time the dialog opens, so
+ * its values start from the saved settings; the inputs keep their names, so Save reads them like any field.
+ */
+function LengthFields({ settings }: { settings: Settings }) {
+  const [values, setValues] = useState<Record<LengthKey, string>>(() => ({
+    focusMin: String(settings.focusMin),
+    shortMin: String(settings.shortMin),
+    longMin: String(settings.longMin),
+  }))
+  const current = presetFor(Number(values.focusMin), Number(values.shortMin), Number(values.longMin))
+  const [min, max] = LIMITS.minutes
+  return (
+    <>
+      <div className="presets">
+        {/* The mode tabs' segmented look: the matching preset is the pressed one. */}
+        <div className="modes" role="group" aria-label="Presets">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="mode"
+              aria-pressed={current === p.id}
+              onClick={() => setValues({ focusMin: String(p.focusMin), shortMin: String(p.shortMin), longMin: String(p.longMin) })}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        {current === null && <span className="presets__custom label">Custom</span>}
+      </div>
+      {LENGTHS.map(([key, label]) => (
+        <Num
+          key={key}
+          name={key}
+          label={label}
+          value={values[key]}
+          onChange={(v) => setValues((s) => ({ ...s, [key]: v }))}
+          min={min}
+          max={max}
+        />
+      ))}
+    </>
   )
 }
 

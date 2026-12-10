@@ -40,6 +40,19 @@ export const DEFAULT_SETTINGS: Settings = {
   recall: true,
 }
 
+/** One-click lengths for Settings. Common practice, not research-backed: the UI makes no claim about them. */
+export const PRESETS = [
+  { id: 'classic', label: 'Classic', focusMin: 25, shortMin: 5, longMin: 15 },
+  { id: 'easy', label: 'Easy start', focusMin: 10, shortMin: 3, longMin: 10 },
+  { id: 'deep', label: 'Deep work', focusMin: 50, shortMin: 10, longMin: 20 },
+] as const
+export type PresetId = (typeof PRESETS)[number]['id']
+
+/** The preset these three lengths match, or null (Custom). */
+export function presetFor(focusMin: number, shortMin: number, longMin: number): PresetId | null {
+  return PRESETS.find((p) => p.focusMin === focusMin && p.shortMin === shortMin && p.longMin === longMin)?.id ?? null
+}
+
 export const LIMITS = { minutes: [1, 120], interval: [2, 8], volume: [0, 100], goal: [0, 16] } as const
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>

@@ -278,5 +278,6 @@ test('sanitizeTasks: v2.2 tasks gain no cue; bad cues fall back without dropping
   ])
   expect([a.cue, b.cue, c.cue]).toEqual([null, null, null])
   expect(d.cue).toBe('w'.repeat(MAX_CUE_LENGTH))
+  expect(sanitizeTasks([{ id: '6', text: 'f', done: false, cue: 'v'.repeat(79) + '   tail' }])[0].cue).toBe('v'.repeat(79))
   expect(sanitizeTasks([{ id: '5', text: 'e', done: false, cue: 'after lunch' }])[0].cue).toBe('after lunch')
 })

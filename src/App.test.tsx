@@ -654,3 +654,63 @@ describe('recall card and notes (AC-9 to AC-12)', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).settings.recall).toBe(false)
   })
 })
+
+describe('start cue (AC-13)', () => {
+  test('a cue set on the NOW task shows under it on the NOW line, also in focus view', async () => {
+    const { user } = setup()
+    await user.type(screen.getByRole('textbox', { name: 'New task' }), 'Write essay intro{Enter}')
+    const panel = within(screen.getByRole('timer').closest('.panel') as HTMLElement)
+    expect(panel.queryByText(/^When:/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'When? Start cue for Write essay intro' }))
+    await user.type(screen.getByRole('textbox', { name: "I'll start when… (Write essay intro)" }), 'after lunch, at the library desk{Enter}')
+    expect(panel.getByText('When: after lunch, at the library desk')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Focus view' }))
+    expect(panel.getByText('When: after lunch, at the library desk')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).tasks[0].cue).toBe('after lunch, at the library desk')
+  })
+})
+
+describe('interval presets (AC-14, AC-15)', () => {
+  const open = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Settings' }))
+    const presets = within(dialog.getByRole('group', { name: 'Presets' }))
+    const lengths = () => ['Focus', 'Short break', 'Long break'].map((n) => dialog.getByRole('spinbutton', { name: n }))
+    return { dialog, presets, lengths }
+  }
+
+  test('the matching preset is pressed when Settings opens; Easy start fills 10/3/10 and Save makes the idle timer 10:00', async () => {
+    const { user } = setup()
+    const { dialog, presets, lengths } = await open(user)
+    expect(presets.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true')
+    expect(presets.getByRole('button', { name: 'Easy start' })).toHaveAttribute('aria-pressed', 'false')
+    expect(dialog.queryByText('Custom')).toBeNull()
+
+    await user.click(presets.getByRole('button', { name: 'Easy start' }))
+    expect(lengths().map((i) => (i as HTMLInputElement).value)).toEqual(['10', '3', '10'])
+    expect(presets.getByRole('button', { name: 'Easy start' })).toHaveAttribute('aria-pressed', 'true')
+    expect(presets.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('timer')).toHaveAccessibleName('Focus, 25:00 left') // nothing applies before Save
+
+    await user.click(dialog.getByRole('button', { name: 'Save' }))
+    await act(async () => {})
+    expect(screen.getByRole('timer')).toHaveAccessibleName('Focus, 10:00 left')
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).settings).toMatchObject({ focusMin: 10, shortMin: 3, longMin: 10 })
+  })
+
+  test('editing a length to match no preset shows Custom; Cancel keeps the saved lengths', async () => {
+    const { user } = setup()
+    let { dialog, presets, lengths } = await open(user)
+    await user.click(presets.getByRole('button', { name: 'Deep work' }))
+    await user.clear(lengths()[0])
+    await user.type(lengths()[0], '12')
+    expect(dialog.getByText('Custom')).toBeInTheDocument()
+    for (const b of presets.getAllByRole('button')) expect(b).toHaveAttribute('aria-pressed', 'false')
+    await user.click(dialog.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('timer')).toHaveAccessibleName('Focus, 25:00 left')
+
+    ;({ dialog, presets, lengths } = await open(user))
+    expect(lengths().map((i) => (i as HTMLInputElement).value)).toEqual(['25', '5', '15'])
+    expect(presets.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})

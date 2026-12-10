@@ -64,9 +64,12 @@ export function TimerPanel(p: Props) {
                 aria-label={`Done: ${p.nowTask.text}`}
               />
               <span className="now__label">Now</span>
-              <label className="now__task" htmlFor="now-task">
-                {p.nowTask.text}
-              </label>
+              <div className="now__text">
+                <label className="now__task" htmlFor="now-task">
+                  {p.nowTask.text}
+                </label>
+                {p.nowTask.cue && <p className="now__cue">When: {p.nowTask.cue}</p>}
+              </div>
               <Pomodoros done={p.nowTask.pomodoros} estimate={p.nowTask.estimate} />
             </>
           ) : (

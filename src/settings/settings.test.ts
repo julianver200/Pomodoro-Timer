@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, sanitizeSettings } from './settings'
+import { DEFAULT_SETTINGS, PRESETS, presetFor, sanitizeSettings } from './settings'
 
 test('defaults are 25/5/15, long break every 4, auto-start and sound on', () => {
   expect(DEFAULT_SETTINGS).toEqual({
@@ -53,4 +53,18 @@ test('daily goal clamps to 0–16 and is off by default', () => {
 test('the recall prompt is a boolean, on by default', () => {
   expect(sanitizeSettings({ recall: false }).recall).toBe(false)
   expect(sanitizeSettings({ recall: 1 }).recall).toBe(true)
+})
+
+test('presets: Classic, Easy start and Deep work, and presetFor names the one three lengths match', () => {
+  expect(PRESETS.map((p) => [p.label, p.focusMin, p.shortMin, p.longMin])).toEqual([
+    ['Classic', 25, 5, 15],
+    ['Easy start', 10, 3, 10],
+    ['Deep work', 50, 10, 20],
+  ])
+  expect(presetFor(25, 5, 15)).toBe('classic')
+  expect(presetFor(10, 3, 10)).toBe('easy')
+  expect(presetFor(50, 10, 20)).toBe('deep')
+  expect(presetFor(12, 3, 10)).toBeNull()
+  expect(presetFor(25, 5, 20)).toBeNull()
+  expect(presetFor(DEFAULT_SETTINGS.focusMin, DEFAULT_SETTINGS.shortMin, DEFAULT_SETTINGS.longMin)).toBe('classic')
 })

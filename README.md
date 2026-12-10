@@ -6,7 +6,7 @@ As a session runs, an ordered dither sweeps across the timer card. Your first op
 
 ## Features
 
-- **Focus, short break and long break**: 25 / 5 / 15 minutes by default, with a long break after every 4 focus sessions. All four values are configurable.
+- **Focus, short break and long break**: 25 / 5 / 15 minutes by default, with a long break after every 4 focus sessions. All four values are configurable, and Settings has one-click presets for the three lengths: Classic (25/5/15), Easy start (10/3/10) and Deep work (50/10/20).
 - **A timer that doesn't drift.** The time left is computed from a stored end time, not by counting ticks, so it stays exact in background tabs and after the computer sleeps.
 - **Start / Pause / Resume, Skip and mode switching.** Skipping a session doesn't count it. Switching modes stops the timer cleanly.
 - **Keep going (+5 min)**: in the middle of a focus session, add 5 minutes instead of being cut off by the break, up to a 120-minute session.
@@ -17,6 +17,7 @@ As a session runs, an ordered dither sweeps across the timer card. Your first op
 - **Daily goal**: set a number of focus sessions to aim for (off by default), and Today counts towards it and says when it's reached.
 - **Tasks**: add, edit inline (click the text), tick off, delete, and clear completed. The first open task becomes NOW.
 - **Pomodoros per task**: each finished focus session counts for the task that's NOW when it ends. Give a task an estimate (1–8) and its pixel squares show progress against it; sessions over the estimate show as grey squares. A finished task shows how it went ("took 3 · planned 2"), and Today shows how many of the tasks you finished today came in within their estimate.
+- **Start cues**: give a task an "I'll start when…" cue (for example "after lunch, at the library desk") with its "When?" link. When the task becomes NOW, the cue shows under it in the timer, and in the focus view.
 - **Recall notes**: when a focus session ends, a short card asks "What did you just learn?". What you write from memory is kept as a dated note on the task you were working on, and you can read or delete it from the task. It can be turned off in Settings.
 - **Reorder tasks** by dragging the grip (mouse, touch or pen) or with <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>. Moving a task to the top makes it NOW.
 - **Themes**: Cyber Tomato, Retro Handheld, Cozy Night Desk, Light, or System (follows your OS light/dark setting). Every theme meets WCAG AA contrast, and the logo, favicon and browser bar follow the theme.
@@ -58,8 +59,8 @@ src/
 ├── timer/
 │   ├── engine.ts           # Pure timer rules: modes, cycle, completion, day rollover
 │   └── useTimer.ts         # Drives the engine with the real clock; tab title
-├── tasks/tasks.ts          # Task list reducer: pomodoros, estimates, reorder, notes
-├── settings/settings.ts    # Defaults and validation of settings
+├── tasks/tasks.ts          # Task list reducer: pomodoros, estimates, reorder, notes, start cues
+├── settings/settings.ts    # Defaults, validation and length presets
 ├── theme/theme.ts          # Applies a theme; favicon and browser colour from the live tokens
 ├── lib/
 │   ├── storage.ts          # Versioned, validated localStorage persistence

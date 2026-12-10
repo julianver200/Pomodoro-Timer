@@ -311,7 +311,7 @@ kbd {
 }
 
 .app--focus .topbar,
-.app--focus .modes,
+.app--focus .modes:not(.presets > .modes),
 .app--focus .side,
 .app--focus .footer {
   display: none;
@@ -511,6 +511,24 @@ kbd {
   font-weight: 500;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* The NOW task with its start cue under it. */
+.now__text {
+  display: grid;
+  gap: var(--u);
+  min-width: 0;
+}
+
+.now__cue {
+  margin: 0;
+  color: var(--muted);
+  font: 16px/1.25 var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+.app--focus .now__cue {
+  font-size: clamp(16px, 1.6vw, 20px); /* always under the NOW task's size */
 }
 
 .now__task--empty {
@@ -962,6 +980,31 @@ kbd {
   color: var(--on-accent);
 }
 
+/* "I'll start when…": quiet like the estimate select, so a row of open tasks doesn't shout. */
+.task__when {
+  color: var(--muted);
+}
+
+.task__when:hover {
+  color: var(--ink);
+}
+
+.task__cue {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 16px/1.25 var(--font-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.task__cue:hover {
+  color: var(--ink);
+}
+
 /* How a finished task went against its plan: finished states are neutral, never the accent. */
 .task__took {
   color: var(--neutral);
@@ -1092,6 +1135,39 @@ kbd {
   font-size: var(--step-1);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+}
+
+.presets .modes {
+  margin-bottom: 0;
+}
+
+.presets .mode {
+  padding: 0 calc(var(--u) * 4);
+}
+
+.presets__custom {
+  color: var(--muted);
+}
+
+/* Narrow dialogs: three equal columns whose labels wrap, never a segment orphaned on a second line. */
+@media (max-width: 520px) {
+  .presets .modes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: 100%;
+  }
+  .presets .mode {
+    padding: calc(var(--u) * 2);
+    line-height: 16px;
+  }
 }
 
 .field {
@@ -1321,7 +1397,7 @@ kbd {
     flex-wrap: wrap;
     row-gap: calc(var(--u) * 3);
   }
-  .now__task {
+  .now__text {
     flex-basis: 100%;
   }
   .checkbox--now {
@@ -1377,6 +1453,7 @@ kbd {
   .task__delete,
   .tasks__footer .link,
   .task__notes-toggle,
+  .task__when,
   .note__delete {
     position: relative;
   }
@@ -1384,6 +1461,7 @@ kbd {
   .task__delete::before,
   .tasks__footer .link::before,
   .task__notes-toggle::before,
+  .task__when::before,
   .note__delete::before {
     content: '';
     position: absolute;
@@ -1396,10 +1474,12 @@ kbd {
   }
   .tasks__footer .link::before,
   .task__notes-toggle::before,
+  .task__when::before,
   .note__delete::before {
     inset: -12px -4px;
   }
-  .task__text {
+  .task__text,
+  .task__cue {
     min-height: 44px;
   }
   .task__meta .estimate {

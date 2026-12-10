@@ -101,39 +101,47 @@ describe('start cue (AC-13)', () => {
 
   test('"When?" opens a field; Enter saves the cue, shows it on the row and puts focus on it', () => {
     render(<Harness initial={[task(1)]} />)
-    fireEvent.click(screen.getByRole('button', { name: 'When?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'When? Start cue for Task 1' }))
     expect(cueBox()).toHaveFocus()
     expect(cueBox()).toHaveAttribute('maxLength', '80')
-    expect(screen.queryByRole('button', { name: 'When?' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'When? Start cue for Task 1' })).toBeNull()
     fireEvent.change(cueBox(), { target: { value: '  after lunch, at the library desk ' } })
     fireEvent.keyDown(cueBox(), { key: 'Enter' })
-    const shown = screen.getByRole('button', { name: 'When: after lunch, at the library desk' })
+    const shown = screen.getByRole('button', { name: 'When: after lunch, at the library desk. Edit start cue for Task 1' })
     expect(shown).toHaveFocus()
-    expect(screen.queryByRole('button', { name: 'When?' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'When? Start cue for Task 1' })).toBeNull()
   })
 
   test('Escape cancels and focus goes back to "When?"; blur saves', () => {
     render(<Harness initial={[task(1)]} />)
-    fireEvent.click(screen.getByRole('button', { name: 'When?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'When? Start cue for Task 1' }))
     fireEvent.change(cueBox(), { target: { value: 'never mind' } })
     fireEvent.keyDown(cueBox(), { key: 'Escape' })
     expect(screen.queryByText(/never mind/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'When?' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'When? Start cue for Task 1' })).toHaveFocus()
 
-    fireEvent.click(screen.getByRole('button', { name: 'When?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'When? Start cue for Task 1' }))
     fireEvent.change(cueBox(), { target: { value: 'at 4pm' } })
     fireEvent.blur(cueBox())
-    expect(screen.getByRole('button', { name: 'When: at 4pm' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'When: at 4pm. Edit start cue for Task 1' })).toBeInTheDocument()
   })
 
   test('editing a cue to blank clears it', () => {
     render(<Harness initial={[{ ...task(1), cue: 'after lunch' }]} />)
-    fireEvent.click(screen.getByRole('button', { name: 'When: after lunch' }))
+    fireEvent.click(screen.getByRole('button', { name: 'When: after lunch. Edit start cue for Task 1' }))
     expect(cueBox()).toHaveValue('after lunch')
     fireEvent.change(cueBox(), { target: { value: '   ' } })
     fireEvent.keyDown(cueBox(), { key: 'Enter' })
     expect(screen.queryByText(/after lunch/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'When?' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'When? Start cue for Task 1' })).toHaveFocus()
+  })
+
+  test('Enter while an input method is composing does not save', () => {
+    render(<Harness initial={[task(1)]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'When? Start cue for Task 1' }))
+    fireEvent.change(cueBox(), { target: { value: 'あと' } })
+    fireEvent.keyDown(cueBox(), { key: 'Enter', isComposing: true })
+    expect(cueBox()).toHaveValue('あと')
   })
 
   test('a done task offers no cue and hides its old one', () => {
