@@ -8,8 +8,6 @@ interface Props {
   status: Status
   remainingMs: number
   totalMs: number
-  cycle: number
-  interval: number
   nowTask: Task | undefined
   onToggle: () => void
   onSkip: () => void
@@ -36,12 +34,6 @@ export function TimerPanel(p: Props) {
   }, [capped])
   const time = formatTime(p.remainingMs)
   const elapsed = p.totalMs > 0 ? Math.min(1, Math.max(0, 1 - p.remainingMs / p.totalMs)) : 0
-  const caption =
-    p.mode === 'focus'
-      ? `Focus ${Math.min(p.cycle + 1, p.interval)} of ${p.interval} before the long break`
-      : p.mode === 'shortBreak'
-        ? 'Short break. Stand up, look away.'
-        : 'Long break. You earned it.'
 
   return (
     <div className="timer">
@@ -69,8 +61,8 @@ export function TimerPanel(p: Props) {
                   {p.nowTask.text}
                 </label>
                 {p.nowTask.cue && <p className="now__cue">When: {p.nowTask.cue}</p>}
+                <Pomodoros done={p.nowTask.pomodoros} estimate={p.nowTask.estimate} />
               </div>
-              <Pomodoros done={p.nowTask.pomodoros} estimate={p.nowTask.estimate} />
             </>
           ) : (
             <>
@@ -107,7 +99,6 @@ export function TimerPanel(p: Props) {
             </button>
           )}
         </div>
-        <p className="timer__caption">{caption}</p>
       </div>
     </div>
   )

@@ -205,3 +205,9 @@ export function step(state: TimerState, action: TimerAction, s: TimerSettings): 
       return state.status === 'idle' ? unchanged(keepIfSame(state, enter(state, state.mode, s, false, 0))) : unchanged(state)
   }
 }
+
+/** Where the visitor is in the cycle; the Today strip prints it beside the day's squares. */
+export function cycleCaption(mode: Mode, cycle: number, interval: number): string {
+  if (mode === 'focus') return `Focus ${Math.min(cycle + 1, interval)} of ${interval} before the long break`
+  return mode === 'shortBreak' ? 'Short break. Stand up, look away.' : 'Long break. You earned it.'
+}

@@ -28,6 +28,8 @@ type HandleProps = ReturnType<ReturnType<typeof useReorder>['handleProps']>
 
 /** Rows shown before the list scrolls. */
 export const VISIBLE_TASKS = 4
+/** Where the layout has a side column (app.css); below it the list grows with the page. */
+const TWO_COLUMNS = '(min-width: 1024px)'
 
 /** Memoised: the timer re-renders the app 4×/s while running, and none of that changes the list. */
 export const TaskList = memo(function TaskList({ tasks, nowId, dispatch, announce }: Props) {
@@ -68,9 +70,11 @@ export const TaskList = memo(function TaskList({ tasks, nowId, dispatch, announc
   useLayoutEffect(() => {
     const list = listRef.current
     if (!list) return
+    // Only the two-column layout caps the list; on one column the page itself scrolls, so a list inside it shouldn't.
+    const wide = typeof window.matchMedia === 'function' ? window.matchMedia(TWO_COLUMNS) : null
     const fit = () => {
       const last = list.children[VISIBLE_TASKS - 1] as HTMLElement | undefined
-      const scrolls = list.children.length > VISIBLE_TASKS && !!last
+      const scrolls = list.children.length > VISIBLE_TASKS && !!last && (wide?.matches ?? true)
       list.toggleAttribute('data-scroll', scrolls)
       // Measured after data-scroll is set, since its side padding can rewrap rows. Rows have fractional heights,
       // so measure the 4th row's bottom exactly and round up rather than add two rounded offsets.
@@ -83,10 +87,14 @@ export const TaskList = memo(function TaskList({ tasks, nowId, dispatch, announc
       revealLast.current = false
       list.scrollTop = list.scrollHeight // a new task is added at the bottom: show it
     }
-    if (typeof ResizeObserver === 'undefined') return
+    wide?.addEventListener('change', fit)
+    if (typeof ResizeObserver === 'undefined') return () => wide?.removeEventListener('change', fit)
     const ro = new ResizeObserver(fit)
     for (const row of [...list.children].slice(0, VISIBLE_TASKS)) ro.observe(row)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      wide?.removeEventListener('change', fit)
+    }
   }, [tasks])
 
   const [estimate, setEstimate] = useState<number | null>(null)
@@ -146,19 +154,26 @@ export const TaskList = memo(function TaskList({ tasks, nowId, dispatch, announc
           ))}
         </ul>
       )}
-      <div className="tasks__footer">
-        <span className="label">
-          {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} · {done} done
-        </span>
-        <button
-          type="button"
-          className="link"
-          disabled={done === 0}
-          onClick={() => dispatch({ type: 'clearCompleted' })}
-        >
-          Clear completed
-        </button>
-      </div>
+      {tasks.length > 0 && (
+        <div className="tasks__footer">
+          <span className="label">
+            {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} · {done} done
+          </span>
+          {done > 0 && (
+            <button
+              type="button"
+              className="link"
+              onClick={(e) => {
+                // The button goes once nothing is done; keep focus in the list's form instead of <body>.
+                e.currentTarget.closest('.tasks')?.querySelector<HTMLElement>('input[aria-label="New task"]')?.focus()
+                dispatch({ type: 'clearCompleted' })
+              }}
+            >
+              Clear completed
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 })
@@ -238,6 +253,8 @@ function TaskItem({
   const cue = useInlineEdit((value) => dispatch({ type: 'setCue', id: task.id, cue: value }))
   // A start cue is for open tasks; a done task keeps it (unticking brings it back) but doesn't show it.
   const cueShown = !task.done && !cue.editing
+  // The NOW row is a short handle on the task the timer panel shows in full: one line, no cue or squares of its own.
+  const cueUnderText = cueShown && !!task.cue && !isNow
 
   // Deleting moves focus to the next row (or the previous, or the new-task field), not to <body>.
   const remove = (e: MouseEvent<HTMLButtonElement>) => {
@@ -281,7 +298,7 @@ function TaskItem({
           <input className="input input--inline" aria-label="Edit task" maxLength={MAX_TASK_LENGTH} {...text.inputProps} />
         ) : (
           <button type="button" ref={text.trigger} className="task__text" title="Edit" onClick={() => text.open(task.text)}>
-            {task.text}
+            <span className="task__label">{task.text}</span>
           </button>
         )}
         {cue.editing && (
@@ -293,7 +310,7 @@ function TaskItem({
             {...cue.inputProps}
           />
         )}
-        {cueShown && task.cue && (
+        {cueUnderText && (
           <button
             type="button"
             ref={cue.trigger}
@@ -306,21 +323,27 @@ function TaskItem({
           </button>
         )}
         <div className="task__meta">
-          <Pomodoros done={task.pomodoros} estimate={task.estimate} />
+          {isNow && <span className="task__now">Now</span>}
+          {!isNow && <Pomodoros done={task.pomodoros} estimate={task.estimate} />}
           {task.done && task.estimate !== null && (
             <span className="task__took">
               took {task.pomodoros} · planned {task.estimate}
             </span>
           )}
-          <EstimateSelect
-            value={task.estimate}
-            onChange={(estimate) => dispatch({ type: 'setEstimate', id: task.id, estimate })}
-            label={`Estimate: ${task.text}`}
-          />
-          {cueShown && !task.cue && (
-            <button type="button" ref={cue.trigger} className="link task__when"
-              aria-label={`When? Start cue for ${task.text}`}
-              onClick={() => cue.open('')}
+          {!task.done && (
+            <EstimateSelect
+              value={task.estimate}
+              onChange={(estimate) => dispatch({ type: 'setEstimate', id: task.id, estimate })}
+              label={`Estimate: ${task.text}`}
+            />
+          )}
+          {cueShown && !cueUnderText && (
+            <button
+              type="button"
+              ref={cue.trigger}
+              className="link task__when"
+              aria-label={task.cue ? `When: ${task.cue}. Edit start cue for ${task.text}` : `When? Start cue for ${task.text}`}
+              onClick={() => cue.open(task.cue ?? '')}
             >
               When?
             </button>
@@ -338,7 +361,6 @@ function TaskItem({
           )}
         </div>
       </div>
-      {isNow && <span className="task__now">Now</span>}
       <button type="button" className="task__delete" aria-label={`Delete: ${task.text}`} onClick={remove}>
         <svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shapeRendering="crispEdges">
           <path

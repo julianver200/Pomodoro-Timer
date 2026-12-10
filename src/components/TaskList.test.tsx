@@ -17,9 +17,9 @@ const task = (n: number): Task => ({
 })
 const list = (count: number) => Array.from({ length: count }, (_, i) => task(i + 1))
 
-function Harness({ initial }: { initial: Task[] }) {
+function Harness({ initial, nowId }: { initial: Task[]; nowId?: string }) {
   const [tasks, dispatch] = useReducer(tasksReducer, initial)
-  return <TaskList tasks={tasks} nowId={undefined} dispatch={dispatch} announce={() => {}} />
+  return <TaskList tasks={tasks} nowId={nowId} dispatch={dispatch} announce={() => {}} />
 }
 
 /** Rows 88.5px tall (wrapped text gives fractional heights), stacked from the list's top at 200px. */
@@ -148,4 +148,20 @@ describe('start cue (AC-13)', () => {
     render(<Harness initial={[{ ...task(1), done: true, doneAt: 1, cue: 'after lunch' }]} />)
     expect(screen.queryByRole('button', { name: /^When/ })).toBeNull()
   })
+})
+
+test('the NOW row is a short handle: a Now marker, no squares or cue of its own, its cue still editable', () => {
+  render(<Harness initial={[{ ...task(1), estimate: 3, cue: 'after lunch' }, { ...task(2), estimate: 2 }]} nowId="t1" />)
+  const [now, next] = screen.getAllByRole('listitem')
+  expect(now.querySelector('.task__meta')).toHaveTextContent(/^Now/)
+  expect(within(now).queryByText('0 pomodoros, estimate 3')).toBeNull()
+  expect(within(now).queryByText('When: after lunch')).toBeNull()
+  fireEvent.click(within(now).getByRole('button', { name: 'When: after lunch. Edit start cue for Task 1' }))
+  expect(screen.getByRole('textbox', { name: "I'll start when… (Task 1)" })).toHaveValue('after lunch')
+  expect(within(next).getByText('0 pomodoros, estimate 2')).toBeInTheDocument()
+})
+
+test('a done task offers no estimate select', () => {
+  render(<Harness initial={[{ ...task(1), done: true, doneAt: 1, estimate: 2 }]} />)
+  expect(screen.queryByRole('combobox', { name: 'Estimate: Task 1' })).toBeNull()
 })

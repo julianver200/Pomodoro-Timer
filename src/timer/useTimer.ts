@@ -99,7 +99,14 @@ export function useTimer(
       const after = dispatch({ type: 'extend', now })
       return after === before ? null : remaining(after, now)
     }, [dispatch]),
-    switchMode: useCallback((mode: Mode) => dispatch({ type: 'switchMode', mode }), [dispatch]),
+    /** Switches mode; returns the state from before and the one after, for Undo. */
+    switchMode: useCallback(
+      (mode: Mode) => {
+        const before = stateRef.current
+        return { before, after: dispatch({ type: 'switchMode', mode }) }
+      },
+      [dispatch],
+    ),
     /** Resets today; returns the state from before and the one after, for Undo. */
     reset: useCallback(() => {
       const before = stateRef.current

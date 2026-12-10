@@ -61,7 +61,7 @@
   color-scheme: light;
   --ground: #fff1e6;
   --panel: #fbe3d3;
-  --line: #e3c9b8;
+  --line: #d4b4a0;
   --ink: #0d0d0d;
   --panel-ink: var(--ink);
   --muted: #5f5751;
@@ -77,7 +77,7 @@
     color-scheme: light;
     --ground: #fff1e6;
     --panel: #fbe3d3;
-    --line: #e3c9b8;
+    --line: #d4b4a0;
     --ink: #0d0d0d;
     --panel-ink: var(--ink);
     --muted: #5f5751;
@@ -100,6 +100,7 @@
   --step-2: 16px;
   --step-3: 20px;
   --step-4: 28px;
+  --step-hint: 14px; /* settings hints and field suffixes: Pixelify Sans, off the 4px type steps */
 }
 
 /* Ordered-dither tiles, 2px pixels. Declared wherever the colours are, so they resolve per theme. */

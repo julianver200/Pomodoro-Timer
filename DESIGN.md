@@ -22,9 +22,9 @@ typography:
     fontFeature: "tnum"
   headline:
     fontFamily: "'Silkscreen', monospace"
-    fontSize: "20px"
+    fontSize: "16px"
     fontWeight: 700
-    lineHeight: "24px"
+    lineHeight: "20px"
     letterSpacing: "0.08em"
   wordmark:
     fontFamily: "'Silkscreen', monospace"
@@ -57,6 +57,10 @@ typography:
     fontWeight: 400
     lineHeight: "16px"
     letterSpacing: "0.08em"
+  hint:
+    fontFamily: "'Pixelify Sans', system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
 rounded:
   none: "0px"
 spacing:
@@ -104,6 +108,14 @@ components:
   button-sm:
     padding: "0 16px"
     height: "40px"
+  button-tertiary:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    borderColor: "{colors.line}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "0 16px"
+    height: "40px"
   mode-tab:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.ink}"
@@ -127,12 +139,10 @@ components:
     size: "20px"
   checkbox-checked:
     backgroundColor: "{colors.accent}"
-  now-tag:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
+  now-marker:
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "2px 4px"
+    fontWeight: 700
   timer-panel:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.ink}"
@@ -176,14 +186,14 @@ Motion is stepped, never eased, and there is exactly one authored moment: a fini
 A near-black, warm-cream 1-bit world with a single tomato red that only ever means "this state is on".
 
 ### Primary
-- **Tomato Pop** (`accent`): the active mode tab, the filled primary button (Start/Pause/Resume, Add, Save), checked checkboxes, the NOW tag, focus outlines, text selection, the caret, the delete icon on hover, the elapsed dither, and focus squares in Today.
+- **Tomato Pop** (`accent`): the active mode tab, the filled primary button (Start/Pause/Resume, Add, Save), checked checkboxes, a reached daily goal, focus outlines, text selection, the caret, the delete icon on hover, the elapsed dither, and focus squares in Today.
 - **Crimson Berry** (`accent-strong`): hover and pressed state of the primary button only. It is the darker red the primary button falls to when touched, and it carries Warm Cream text.
 
 ### Neutral
 - **Obsidian Ink** (`ground`): the page canvas, the fill of secondary buttons and inputs, and the text colour on Tomato Pop (`on-accent` holds the same value as a role token).
 - **Charcoal Plum** (`panel`): the timer card and the Settings dialog surface. It is the one raised plane in the system.
-- **Slate Ash** (`line`): structural rules only: top bar and footer dividers, task row separators, the Today divider, the timer card and dialog borders, the page scrollbar's thumb, the task list scrollbar's track. At 1.6:1 on Obsidian it is never legible text.
-- **Warm Cream** (`ink`): all primary text, the digits, and the 2px borders of every control (buttons, inputs, checkboxes, mode tabs, `kbd` keys).
+- **Slate Ash** (`line`): structural rules only: top bar and footer dividers, task row separators, the Today divider, the timer card and dialog borders, the frames of tertiary buttons (Focus view, Settings), the page scrollbar's thumb, the task list scrollbar's track. At 1.6:1 on Obsidian it is never legible text; a tertiary button's label stays Warm Cream, so the frame only recedes.
+- **Warm Cream** (`ink`): all primary text, the digits, and the 2px borders of every primary and secondary control (buttons, inputs, checkboxes, mode tabs).
 - **Muted Cream** (`muted`): secondary text: the cycle caption, the footer, placeholders, empty states, done tasks, hints (6.7:1 on Obsidian, 5.9:1 on Charcoal Plum). Derived by the builder; not part of the supplied palette.
 
 - **Neutral** (`neutral`): finished and over-estimate states (the squares of a done task, grey over-estimate squares, done task text). It is always a grey, never in the accent's hue family. It equals Muted Cream in every theme except Retro Handheld, whose muted colour is a pink.
@@ -196,7 +206,7 @@ The colours above are the **Cyber Tomato** token set, the default. Every theme s
 | --- | --- | --- | --- | --- |
 | ground | #0d0d0d | #0a080d | #141218 | #fff1e6 |
 | panel | #1d1b22 | #1a0f16 | #2a2430 | #fbe3d3 |
-| line | #383540 | #3a1a24 | #3d3544 | #e3c9b8 |
+| line | #383540 | #3a1a24 | #3d3544 | #d4b4a0 |
 | ink | #fff1e6 | #ffecec | #f4efea | #0d0d0d |
 | muted | #9e968f | #ff8a8a | #b3aaa3 | #5f5751 |
 | neutral | #9e968f | #b0a6aa | #b3aaa3 | #5f5751 |
@@ -228,11 +238,12 @@ Retro Handheld and Cozy Night Desk are the user's palettes: every hex they suppl
 
 ### Hierarchy
 - **Display** (Jersey 10, 400, clamp(64px, 52cqi, 260px), line-height 0.9, tabular numerals): the countdown only. It scales with the timer card's inline size, not the viewport. In the focus view it grows to `max(64px, min(52cqi, (100dvh - 320px) * 0.75))`, as large as the panel's width and the window's height allow, with no fixed cap.
-- **Headline** (Silkscreen, 700, 20px, 24px line, 0.08em, uppercase): section headings (Tasks, Today). The wordmark uses the same face and size at 0.16em tracking.
+- **Headline** (Silkscreen, 700, 16px, 20px line, 0.08em, uppercase): section headings (Tasks, Today, the Settings dialog title). The wordmark is a step above, at 20px and 0.16em tracking, so it is the one loudest label on the page.
 - **Title** (Pixelify Sans, 500, clamp(20px, 2.2vw, 28px), line-height 1.15): the NOW task inside the timer card.
 - **Body** (Pixelify Sans, 400, 16px, line-height 1.5): empty states and settings copy. Task rows and inputs set Pixelify Sans at 18px (line-height 1.25 in rows).
 - **Button** (Silkscreen, 400, 16px, 0.08em, uppercase): default buttons; 20px on the large timer buttons, 12px on small ones.
-- **Label** (Silkscreen, 400, 12px, 16px line, 0.08em, uppercase): counts, captions, the NOW tag, mode tabs, legends, `kbd` keys, footer. The NOW label inside the card is Silkscreen 700 at 16px.
+- **Label** (Silkscreen, 400, 12px, 16px line, 0.08em, uppercase): counts, the NOW marker (700) in a task row, mode tabs, legends, `kbd` keys, footer. The NOW label inside the card is Silkscreen 700 at 16px. Static labels (counts, Today's goal and estimate lines) are Muted Cream and never underlined; labels you can click (Clear completed, Reset today, When?, Source on GitHub) carry the 2px underline. Sentences are never set in Silkscreen: the cycle caption is Pixelify Sans 16px Muted Cream.
+- **Hint** (Pixelify Sans, 400, 14px, `--step-hint`): settings hints and field suffixes.
 
 ### Named Rules
 **The Three Faces Rule.** Digits are Jersey 10, controls and labels are Silkscreen capitals tracked at 0.08em, and anything the user typed or reads as a sentence is Pixelify Sans. A fourth face, or a face doing another's job, breaks the world.
@@ -241,13 +252,13 @@ Retro Handheld and Cozy Night Desk are the user's palettes: every hex they suppl
 
 ## Layout
 
-A two-column app shell under a top bar and above a footer, both separated by 2px Slate Ash rules. At 1024px and wider the main area is a grid of a timer column and a side column in an 896:392 ratio (side column at least 280px), 56px apart, centred at a 1440px maximum, with 48px block padding and a fluid inline gutter of clamp(16px, 3.4vw, 48px) shared by top bar, main and footer. The side column stacks Tasks above Today and pins Today to the bottom of the column.
+A two-column app shell under a top bar and above a footer, both separated by 2px Slate Ash rules. At 1024px and wider the main area is a grid of a timer column and a side column in an 896:392 ratio (side column at least 336px, so the add form's placeholder and three large timer buttons both fit at 1024), 56px apart, centred at a 1440px maximum, with 48px block padding and a fluid inline gutter of clamp(16px, 3.4vw, 48px) shared by top bar, main and footer. The timer column runs mode tabs (16px under them), the timer panel (minimum height clamp(240px, 40vh, 400px)), the controls 24px below, then the Today strip, which also carries the cycle caption; the side column holds Tasks alone. At 1280×800 the Today strip is inside the first viewport.
 
-Below 1024px everything collapses to one column with a 40px gap. At 520px and below the mode tabs stretch to full width, Start and Skip (and +5 min, when shown) split the row equally, never wrapping a label (with three buttons they step down to 16px text and 8px padding), the NOW task wraps under its label, and the Settings number fields drop their suffix to a new line. Below 520px the top bar wraps: the Focus view and Settings buttons drop to a line under the wordmark. Nothing scrolls horizontally at 360px.
+Below 1024px everything collapses to one column with a 40px gap, and the task list grows with the page instead of scrolling inside it. At 520px and below the mode tabs stretch to full width, Start and Skip (and +5 min, when shown) split the row equally, never wrapping a label (with three buttons they step down to 16px text and 8px padding), the NOW task wraps under its label, the main area's block padding drops to 24px, and the Settings number fields drop their suffix to a new line. At 520px and below the top bar stays one row: Focus view and Settings become 40px square buttons showing 9×9 pixel icons (four corners around a square; three slider lines), their labels kept as accessible names. Nothing scrolls horizontally at 360px.
 
-**Focus view** is a layout mode of the same screen, not a second page: the top bar, mode tabs, side column and footer are hidden and `inert`, and the timer panel fills the window under a small bar (the "Focus view" label, Full screen where supported, Exit). It keeps the countdown, the NOW line with its squares, and Start and Skip (and +5 min); the cycle caption is hidden. When the recall card opens in the focus view, the panel drops its minimum height and the countdown gives up the card's height (`(100dvh - 720px) * 0.75` in place of `- 320px`), so the card stays in the window.
+**Focus view** is a layout mode of the same screen, not a second page: the top bar, mode tabs, Today strip, side column and footer are hidden and `inert`, and the timer panel fills the window under a small bar (the "Focus view" label, Full screen where supported, Exit). It keeps the countdown, the NOW line with its squares (the task text in full; the main view clamps it to two lines), and Start and Skip (and +5 min); the cycle caption goes with the Today strip. When the recall card opens in the focus view, the panel drops its minimum height and the countdown gives up the card's height (`(100dvh - 720px) * 0.75` in place of `- 320px`), so the card stays in the window.
 
-Spacing and box sizes are multiples of the 4px unit (`u`): 8, 12, 16, 20, 24, 28, 32, 40, 48 and 56px are the steps in use, and control heights are 40, 44, 48 and 64px. The 2px rule is the half-step: borders, outlines, outline offset, the button press, the dither pixel and the NOW tag's vertical padding. The timer card's padding and minimum height are fluid clamps. Task and input text (18px), settings hints and the Theme/Sound captions (14px) sit off the 4px type steps; the contract's "every size is a multiple of 4" is true of space, not of all type.
+Spacing and box sizes are multiples of the 4px unit (`u`): 8, 12, 16, 20, 24, 28, 32, 40, 48 and 56px are the steps in use, and control heights are 40, 44, 48 and 64px. The 2px rule is the half-step: borders, outlines, outline offset, the button press, the dither pixel and the reached goal's vertical padding. The timer card's padding and minimum height are fluid clamps. Task and input text (18px), settings hints and field suffixes (14px, the `hint` token) sit off the 4px type steps; the contract's "every size is a multiple of 4" is true of space, not of all type.
 
 ### Named Rules
 **The 4px Unit Rule.** Space is counted in 4px units and borders in 2px rules. Do not introduce odd spacing values.
@@ -293,10 +304,11 @@ Hardware-like, square and outlined; they invert on hover. Every hover colour sit
 - **Shape:** square corners, 2px Warm Cream border, 48px minimum height, 24px inline padding.
 - **Primary:** Tomato Pop fill and border with Obsidian text. Used for Start/Pause/Resume, Add and Save. Hover and press fall to Crimson Berry with Warm Cream text.
 - **Secondary:** Obsidian fill, Warm Cream border and text. Hover inverts to a Warm Cream fill with Obsidian text.
-- **Sizes:** large (64px tall, 176px minimum width, 20px text) for the timer's Start, Skip and +5 min; small (40px, 16px padding, 12px text) for Settings and Reset today.
+- **Tertiary:** a secondary button whose frame is Slate Ash at rest, turning Warm Cream on hover (and inverting like any secondary). Used for Focus view and Settings, so only the timer's own controls are drawn at full ink.
+- **Sizes:** large (64px tall, 176px minimum width, 20px text) for the timer's Start, Skip and +5 min; small (40px, 16px padding, 12px text) for the tertiary buttons and the focus view bar; on phones the tertiary buttons are 40px squares with a pixel icon.
 - **Focus:** 2px Tomato Pop outline offset by 2px (global for every focusable element).
 - **Disabled:** border and text drop to Warm Cream mixed 45% into Obsidian; a disabled primary loses its fill.
-- **Text link:** Silkscreen 12px capitals with a 2px underline drawn as a bottom border (Clear completed).
+- **Text link:** Silkscreen 12px capitals with a 2px underline drawn as a bottom border (Clear completed, Reset today, the footer's Source on GitHub). Clear completed shows only when a task is done, and hands focus to the New task field when it goes.
 
 - **+5 min:** a large secondary button after Skip, shown only while a focus session is running or paused (shortcut E). Disabled when another 5 minutes would pass the 120-minute cap.
 
@@ -305,7 +317,7 @@ Hardware-like, square and outlined; they invert on hover. Every hover colour sit
 - **States:** the active mode (exposed as `aria-pressed`) fills Tomato Pop with Obsidian text; hover tints the ground with 10% Warm Cream.
 
 ### Timer Panel (signature)
-The Charcoal Plum card with a 2px Slate Ash border that holds the countdown and the NOW line. Behind them, the elapsed dither (the 25% Tomato Pop tile) grows from the left edge in whole 4px columns, finished by a 2px Tomato Pop leading edge. The NOW line carries a 32px checkbox (24px on mobile), the Silkscreen 700 NOW label and the task in Pixelify Sans 500. Where the NOW task has a start cue, "When: after lunch, at the library desk" sits under the task text in Muted Cream Pixelify Sans 16px (16–20px in the focus view, always smaller than the task), wrapping. The cycle caption sits outside the card, right of the Start and Skip buttons, in Muted Cream label type.
+The Charcoal Plum card with a 2px Slate Ash border that holds the countdown and the NOW line. Behind them, the elapsed dither (the 25% Tomato Pop tile) grows from the left edge in whole 4px columns, finished by a 2px Tomato Pop leading edge. The NOW line carries a 32px checkbox (24px on mobile), the Silkscreen 700 NOW label and the task in Pixelify Sans 500 (at most two lines in the main view), with the checkbox and label on the task's first line. Under the task text sit its start cue, "When: after lunch, at the library desk", in Muted Cream Pixelify Sans 16px (16–20px in the focus view, always smaller than the task), and its pomodoro squares, so the line has one left edge and nothing floats at the far right. On phones the checkbox and label take a line of their own above the task.
 
 ### Inputs / Fields
 - **Style:** 48px tall, 2px Warm Cream border, Obsidian fill, square corners, Pixelify Sans 18px, Muted Cream placeholder, Tomato Pop caret.
@@ -316,18 +328,21 @@ The Charcoal Plum card with a 2px Slate Ash border that holds the countdown and 
 - **Style:** 20px square, 2px Warm Cream border, transparent until checked; checked fills Tomato Pop edge to edge with no tick mark.
 
 ### Task Rows
-- **Style:** 56px minimum height, separated by 2px Slate Ash rules; checkbox, Pixelify Sans text (click to edit inline), a NOW tag on the first open task, and a 40px pixel-cross delete button that turns Tomato Pop on hover.
+- **Style:** 56px minimum height, separated by 2px Slate Ash rules; grip, checkbox, Pixelify Sans text (click to edit inline) and a 40px pixel-cross delete button that turns Tomato Pop on hover. The grip, checkbox and delete line up on the task's first text line (28px down), never the middle of a tall row.
+- **Planning controls:** with a fine pointer, the estimate select and "When?" show only on the row under the pointer, the row holding focus, and the NOW row. They fade by opacity, so keyboard users still reach them. A row with nothing else under its text (no squares, result or notes) keeps no blank line for them: they float at the end of the first line, left of the delete button, on the ground colour, and stand aside while the row is being edited. On touch screens they always show, in the meta line. A done task has no estimate select.
 - **Done:** text turns Muted Cream with a 2px line-through.
-- **NOW tag:** Tomato Pop block, Obsidian Silkscreen 12px capitals, 2px by 4px padding.
+- **NOW row:** a one-line handle on the task the panel shows in full: the text clamped to one line, "Now" in Silkscreen 700 12px Warm Cream capitals first in its meta line, then its estimate and "When?" (which edits an existing cue too). It shows no squares or cue of its own; the panel has them. Not red. The row stays because it holds the task's edit, estimate, cue, reorder and delete.
 - **Touch:** on coarse pointers every row control has a 44px tap area. The checkbox's label is a 44px column the row's full height; the grip (32×44), delete (44×44) and Clear completed grow invisibly past their drawn size; the text button and the estimate select are 44px tall. With a mouse the row is unchanged.
 - **Estimate feedback:** a finished task with an estimate shows "took 3 · planned 2" in Silkscreen 12px `neutral` (a finished state, never the accent), between its squares and its estimate select.
 - **Notes:** a task with recall notes shows a "Notes (n)" text link in its meta line (`aria-expanded`). Expanded, the notes take a line of their own at the bottom of the row (the row is `flex-wrap`), indented to the task text (68px, or 36px with no grip), so the row's controls stay beside the task text. Each note is a Muted Cream label time (plus the date when not today) with a Delete text link on the same line, and the note in Pixelify Sans 16px, `pre-wrap`, newest first. No rule down the side: the times carry the structure. Delete offers Undo ("Note deleted.").
 - **Start cue:** an open task without a cue shows a "When?" text link in its meta line, in Muted Cream (ink on hover) so a column of open tasks stays quiet. It opens an inline field (the inline-edit style, placeholder "I'll start when…", up to 80 characters): Enter or leaving the field saves, Escape cancels, blank clears. A set cue shows under the task text as "When: …" in Muted Cream Pixelify Sans 16px, and clicking it edits it. A done task hides its cue (unticking brings it back). Both controls name their task for screen readers ("When? Start cue for …", "When: …. Edit start cue for …"), like the row's other controls.
-- **Overflow:** past four tasks the list stops growing at the height of its first four rows and scrolls. Its scrollbar is square and 8px wide: a 2px Slate Ash rule for the track and a 50% Tomato Pop dither for the thumb, solid Tomato Pop on hover and drag (Firefox: a thin bar, Tomato Pop on Slate Ash). Dragging a task near the list's top or bottom edge scrolls it; a newly added task scrolls into view.
+- **Overflow:** in the two-column layout, past four tasks the list stops growing at the height of its first four rows and scrolls. Its scrollbar is square and 8px wide: a 2px Slate Ash rule for the track and a 50% Tomato Pop dither for the thumb, solid Tomato Pop on hover and drag (Firefox: a thin bar, Tomato Pop on Slate Ash). Dragging a task near the list's top or bottom edge scrolls it; a newly added task scrolls into view.
 
 ### Today Squares
+One line under the timer's controls: the Today headline, the squares (or "No sessions yet today."), the cycle caption ("Focus 1 of 4 before the long break") in Muted Cream Pixelify Sans 16px, and Reset today as a text link at the end. The squares and the caption both say where the day stands, so they share a line, and a finished session stamps in where the eye already is. On phones it wraps under the headline. The per-kind counts are visually hidden (the squares already show them) but read to screen readers.
+
 16px squares with 2px borders, 8px apart: focus sessions are solid Tomato Pop, short breaks are the 50% Tomato/Obsidian checkerboard with a Warm Cream border, long breaks are hollow Obsidian with a Warm Cream border. Up to 24 show, then a "+n" count. New squares stamp in.
-- **Daily goal:** with a goal set in Settings (0–16, 0 is off and the default), a label line "Goal: 3 of 8 focus sessions" follows the counts. Reached, it becomes a NOW-tag block (Tomato Pop, Obsidian text, 2px by 4px padding) ending "· reached": the goal is a state that is now on. The live region says "Daily goal reached." once a day, inside the session-end message.
+- **Daily goal:** with a goal set in Settings (0–16, 0 is off and the default), a Muted Cream label line "Goal: 3 of 8 focus sessions" follows the squares. Reached, it becomes a Tomato Pop block (Obsidian text, 2px by 4px padding) ending "· reached": the goal is a state that is now on. The live region says "Daily goal reached." once a day, inside the session-end message.
 - **Within estimate:** "Within estimate: 2 of 3 finished today", a label line shown only when a task with an estimate was checked off today.
 
 ### Tomato Logo
@@ -337,7 +352,7 @@ The 16×16 pixel tomato in `src/brand/tomato.ts`, the one source for every use (
 10px squares with 2px borders, 4px apart, after a task's text and on the NOW line (16px in the focus view). Finished sessions are solid accent; sessions still to do against the estimate are hollow with a `neutral` border; sessions over the estimate are a `neutral` 25% dither, never the accent. A done task's squares turn `neutral`. Without an estimate at most 8 show, then "+n". A visually hidden sentence ("4 pomodoros, estimate 3") carries the meaning.
 
 ### Selects
-Native `<select>`s with `appearance: none` and a 7×4 pixel chevron (crispEdges mask) at the right, shown at rest so touch users see a menu. Settings selects take the input style (48px, 2px ink border). The estimate select on task rows is quiet: Silkscreen 12px in Muted Cream, no border until hover or focus, with the chevron always visible; on the add form it is joined between the input and Add.
+Native `<select>`s with `appearance: none` and a 7×4 pixel chevron (crispEdges mask) at the right, shown at rest so touch users see a menu. Settings selects take the input style (48px, 2px ink border). The estimate select on task rows is quiet: Silkscreen 12px in Muted Cream, no border until hover or focus, with the chevron always visible when the select itself shows (see Task Rows, planning controls); on the add form it is joined between the input and Add.
 
 ### Drag Handle
 A 6-dot pixel grip (crispEdges SVG) at the start of each task row, in a 24×40px button, `touch-action: none` on the handle only. While dragging, the row takes the panel fill, its grip turns accent, and a 2px accent drop line marks where it will land. Alt+↑/↓ moves the task one place. Hidden when there is a single task.
@@ -358,10 +373,10 @@ The bar above the full-window panel: a Silkscreen "Focus view" label (focused on
 A non-modal `role="status"` bar fixed at the bottom right on the panel plane with a 2px line border: "Update available." in label type, a small primary Reload and a small secondary Later. It and the Undo bar share the `.toast` style.
 
 ### Undo Bar
-Deleting a task, Clear completed and Reset today act at once and offer Undo instead of asking first. The same toast, fixed at the bottom left so it never covers the update bar: "Task deleted.", "Cleared 2 completed." or "Today reset." in label type and a small primary Undo (also Ctrl/Cmd+Z outside text fields). It stays 8 seconds, held while pointed at or focused; only the latest action is offered. Undone tasks return to their old places around tasks added since. Reset today's Undo is withdrawn once the timer changes. The live region announces the action and that Undo is available.
+Deleting a task, Clear completed and Reset today act at once and offer Undo instead of asking first. The same toast, fixed at the bottom left so it never covers the update bar: "Task deleted.", "Cleared 2 completed.", "Today reset." or "Focus session discarded." in label type and a small primary Undo (also Ctrl/Cmd+Z outside text fields). It stays 8 seconds, held while pointed at or focused; only the latest action is offered. Undone tasks return to their old places around tasks added since. Switching modes (tab or 1/2/3) while a session is running or paused offers it back the same way; switching from an idle timer offers nothing. Reset today's and a mode switch's Undo are withdrawn once the timer changes again. The live region announces the action and that Undo is available.
 
 ### Keyboard Keys
-`kbd` keys in the footer (Space, S, 1 2 3, E, F) are Silkscreen 12px with a 2px border in the current text colour and 4px inline padding.
+`kbd` keys in the footer (Space, S, 1 2 3, E, F) are Silkscreen 12px in Warm Cream with no frame; their descriptions stay Muted Cream. The legend is hidden on screens with no hover (touch), where there is usually no keyboard.
 
 ## Do's and Don'ts
 

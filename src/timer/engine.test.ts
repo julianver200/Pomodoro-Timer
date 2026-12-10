@@ -7,6 +7,7 @@ import {
   type TimerState,
   canExtend,
   createInitialState,
+  cycleCaption,
   dayKey,
   formatTime,
   nextMode,
@@ -351,5 +352,17 @@ describe('extend (+5 min, AC-1 to AC-3)', () => {
     expect(done.ended).toEqual({ mode: 'focus', at: T0 + 30 * MIN })
     expect(done.state.counts.focus).toBe(1)
     expect(step(done.state, { type: 'tick', now: T0 + 30 * MIN + 1 }, settings).completed).toBeNull()
+  })
+})
+
+describe('cycleCaption', () => {
+  it('counts focus sessions toward the long break, capped at the interval', () => {
+    expect(cycleCaption('focus', 0, 4)).toBe('Focus 1 of 4 before the long break')
+    expect(cycleCaption('focus', 3, 4)).toBe('Focus 4 of 4 before the long break')
+    expect(cycleCaption('focus', 6, 4)).toBe('Focus 4 of 4 before the long break')
+  })
+  it('speaks to the break', () => {
+    expect(cycleCaption('shortBreak', 1, 4)).toBe('Short break. Stand up, look away.')
+    expect(cycleCaption('longBreak', 0, 4)).toBe('Long break. You earned it.')
   })
 })

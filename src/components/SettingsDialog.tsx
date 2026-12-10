@@ -69,7 +69,7 @@ export function SettingsDialog({ open, settings, onSave, onClose, onPreviewTheme
     <dialog ref={ref} className="dialog" aria-labelledby="settings-h" onClose={onClose}>
       {open && (
         <form className="settings" onSubmit={submit}>
-          <h2 id="settings-h" className="label">Settings</h2>
+          <h2 id="settings-h" className="heading">Settings</h2>
           <fieldset className="settings__group">
             <legend>Theme</legend>
             <div className="themes">

@@ -13,7 +13,7 @@ import { useShortcuts } from './lib/useShortcuts'
 import { useTick } from './lib/useTick'
 import type { Settings } from './settings/settings'
 import { estimateStats, notesRemovedBy, removedBy, tasksReducer, type TaskAction } from './tasks/tasks'
-import { MODES, MODE_LABEL, formatTime, type Mode, type TimerState } from './timer/engine'
+import { MODES, MODE_LABEL, cycleCaption, formatTime, type Mode, type TimerState } from './timer/engine'
 import { useTimer, type Ended } from './timer/useTimer'
 import { useTheme } from './theme/theme'
 import { faceFor } from './brand/tomato'
@@ -23,6 +23,18 @@ import type { ThemeId } from './settings/settings'
 
 // Service worker and its update prompt: production builds only, loaded after first paint.
 const UpdatePrompt = import.meta.env.PROD && 'serviceWorker' in navigator ? lazy(() => import('./components/UpdatePrompt')) : null
+
+// 9×9 pixel icons for the top bar's buttons on phones, where their labels give way (the labels stay the accessible names).
+const ICON_FOCUS = 'M0 0h3v1H0zM0 1h1v2H0zM6 0h3v1H6zM8 1h1v2H8zM0 6h1v2H0zM0 8h3v1H0zM8 6h1v2H8zM6 8h3v1H6zM3 3h3v3H3z'
+const ICON_SETTINGS = 'M0 1h9v1H0zM5 0h2v3H5zM0 4h9v1H0zM1 3h2v3H1zM0 7h9v1H0zM4 6h2v3H4z'
+
+function PixelIcon({ d }: { d: string }) {
+  return (
+    <svg className="btn__icon" viewBox="0 0 9 9" width="18" height="18" aria-hidden="true" shapeRendering="crispEdges">
+      <path d={d} fill="currentColor" />
+    </svg>
+  )
+}
 
 const NEXT_MESSAGE: Record<Mode, string> = {
   focus: 'Focus session done. Time for a break.',
@@ -139,9 +151,9 @@ export default function App() {
     [offerUndo, announce],
   )
 
-  // Reset today, with Undo only while the timer is still as the reset left it.
-  const { reset: timerReset, undo: timerUndo } = timer
-  const resetOffer = useRef<{ n: number; after: TimerState } | null>(null)
+  // Reset today and a mid-session mode switch, with Undo only while the timer is still as the action left it.
+  const { reset: timerReset, undo: timerUndo, switchMode: timerSwitch } = timer
+  const timerOffer = useRef<{ n: number; after: TimerState } | null>(null)
   const resetToday = useCallback(() => {
     const { before, after } = timerReset()
     if (after === before) return // already reset: keep any Undo that still restores something
@@ -151,14 +163,34 @@ export default function App() {
         timerUndo(before)
         announce('Today restored.')
       },
-      () => document.querySelector<HTMLElement>('.today .btn'),
+      () => document.querySelector<HTMLElement>('.today__reset'),
     )
-    resetOffer.current = { n, after }
+    timerOffer.current = { n, after }
   }, [timerReset, timerUndo, offerUndo, announce])
+  // Switching modes restarts the clock, so a session already under way is offered back.
+  const switchMode = useCallback(
+    (mode: Mode) => {
+      const { before, after } = timerSwitch(mode)
+      if (after === before || before.status === 'idle') return
+      const n = offerUndo(
+        `${MODE_LABEL[before.mode]} session discarded.`,
+        () => {
+          timerUndo(before)
+          announce(`${MODE_LABEL[before.mode]} session restored.`)
+        },
+        // The active mode tab, or in the focus view (tabs hidden) the timer's primary button.
+        () =>
+          document.querySelector<HTMLElement>('.app:not(.app--focus) [aria-label="Session type"] .mode[aria-pressed="true"]') ??
+          document.querySelector<HTMLElement>('.timer__actions .btn--primary'),
+      )
+      timerOffer.current = { n, after }
+    },
+    [timerSwitch, timerUndo, offerUndo, announce],
+  )
   useEffect(() => {
-    const offer = resetOffer.current
+    const offer = timerOffer.current
     if (!offer || offer.after === state) return
-    resetOffer.current = null
+    timerOffer.current = null
     setUndo((u) => (u?.n === offer.n ? null : u))
   }, [state])
 
@@ -240,7 +272,7 @@ export default function App() {
     },
     mode: (i) => {
       click()
-      timer.switchMode(MODES[i])
+      switchMode(MODES[i])
     },
     extend: () => {
       click()
@@ -266,14 +298,16 @@ export default function App() {
           <button
             ref={focusTrigger}
             type="button"
-            className="btn btn--sm"
+            className="btn btn--sm btn--tertiary"
             aria-keyshortcuts="F"
             onClick={() => setFocusView(true)}
           >
-            Focus view
+            <PixelIcon d={ICON_FOCUS} />
+            <span className="btn__label">Focus view</span>
           </button>
-          <button type="button" className="btn btn--sm" onClick={() => setSettingsOpen(true)}>
-            Settings
+          <button type="button" className="btn btn--sm btn--tertiary" onClick={() => setSettingsOpen(true)}>
+            <PixelIcon d={ICON_SETTINGS} />
+            <span className="btn__label">Settings</span>
           </button>
         </div>
       </header>
@@ -281,19 +315,26 @@ export default function App() {
       <main className="layout">
         <section className="timer-area" aria-label="Timer">
           {focusView && <FocusView onExit={exitFocusView} face={face} />}
-          <ModeTabs mode={state.mode} onSelect={timer.switchMode} inert={focusView} />
+          <ModeTabs mode={state.mode} onSelect={switchMode} inert={focusView} />
           <TimerPanel
             mode={state.mode}
             status={state.status}
             remainingMs={timer.remainingMs}
             totalMs={state.totalMs}
-            cycle={state.cycle}
-            interval={settings.longBreakInterval}
             nowTask={nowTask}
             onToggle={toggle}
             onSkip={timer.skip}
             onExtend={extend}
             onFinishNow={(id) => dispatchTask({ type: 'toggle', id, at: Date.now() })}
+          />
+          <Today
+            counts={state.counts}
+            caption={cycleCaption(state.mode, state.cycle, settings.longBreakInterval)}
+            onReset={resetToday}
+            goal={settings.dailyGoal}
+            within={estimates.within}
+            finished={estimates.finished}
+            inert={focusView}
           />
           {recall && (
             <RecallCard key={recall.n} taskText={recallTask?.text ?? null} onSave={saveRecall} onClose={closeRecall} />
@@ -302,13 +343,6 @@ export default function App() {
 
         <aside className="side" inert={focusView}>
           <TaskList tasks={tasks} nowId={nowTask?.id} dispatch={dispatchFromList} announce={announce} />
-          <Today
-            counts={state.counts}
-            onReset={resetToday}
-            goal={settings.dailyGoal}
-            within={estimates.within}
-            finished={estimates.finished}
-          />
         </aside>
       </main>
 

@@ -48,8 +48,13 @@ test('empty tasks cannot be added; tasks can be added, completed, edited, delete
 
   await user.click(screen.getByRole('button', { name: 'Clear completed' }))
   expect(screen.getByText('1 task · 0 done')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'New task' })).toHaveFocus()
+  // With nothing done, there is nothing to clear.
+  expect(screen.queryByRole('button', { name: 'Clear completed' })).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Delete: Read two papers' }))
-  expect(screen.getByText('0 tasks · 0 done')).toBeInTheDocument()
+  // An empty list shows its empty state, not a count of nothing.
+  expect(screen.queryByText(/tasks? · \d+ done/)).toBeNull()
+  expect(screen.getByText('Nothing yet. The first open task becomes NOW.')).toBeInTheDocument()
 })
 
 test('settings save, clamp out-of-range values, and persist', async () => {
@@ -142,17 +147,17 @@ describe('task credit (AC-1 to AC-3)', () => {
   })
 })
 
-test('estimates: set on add, shown in the row and on the NOW line, changeable and clearable (AC-4, AC-5)', async () => {
+test('estimates: set on add, shown on the NOW line (its row only names it), changeable and clearable (AC-4, AC-5)', async () => {
   const { user } = setup()
   await user.type(screen.getByRole('textbox', { name: 'New task' }), 'Write report')
   await user.selectOptions(screen.getByRole('combobox', { name: 'Estimate for the new task' }), '3')
   await user.click(screen.getByRole('button', { name: 'Add' }))
-  expect(screen.getAllByText('0 pomodoros, estimate 3')).toHaveLength(2) // the row and the NOW line
+  expect(screen.getAllByText('0 pomodoros, estimate 3')).toHaveLength(1) // on the NOW line; the NOW row doesn't repeat it
   expect(screen.getByRole('combobox', { name: 'Estimate for the new task' })).toHaveValue('')
 
   const row = screen.getByRole('combobox', { name: 'Estimate: Write report' })
   await user.selectOptions(row, '5')
-  expect(screen.getAllByText('0 pomodoros, estimate 5')).toHaveLength(2)
+  expect(screen.getAllByText('0 pomodoros, estimate 5')).toHaveLength(1)
   await user.selectOptions(row, '')
   expect(screen.queryByText(/estimate/)).not.toBeInTheDocument()
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).tasks[0]).toMatchObject({ estimate: null, pomodoros: 0 })
@@ -218,7 +223,7 @@ describe('focus view (AC-13, AC-14)', () => {
     expect(document.querySelector('.app')).toHaveClass('app--focus')
     expect(screen.getByRole('heading', { name: 'Focus view' })).toHaveFocus()
     // Everything outside the timer is inert.
-    for (const el of document.querySelectorAll('.topbar, .modes, .side, .footer')) expect(el).toHaveAttribute('inert')
+    for (const el of document.querySelectorAll('.topbar, .modes, .side, .today, .footer')) expect(el).toHaveAttribute('inert')
     expect(screen.getByRole('timer')).toBeInTheDocument()
     const panel = within(screen.getByRole('timer').closest('.panel') as HTMLElement)
     expect(panel.getByRole('checkbox', { name: 'Done: Deep work' })).toBeInTheDocument()
@@ -287,6 +292,39 @@ test('deleting a task, clearing completed and resetting today can each be undone
   expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Undo' }))
   expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+})
+
+test('switching modes mid-session offers the session back; switching from an idle timer offers nothing', async () => {
+  const { user } = setup()
+  await user.click(modes().getByRole('button', { name: 'Short break' }))
+  expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  await user.click(modes().getByRole('button', { name: 'Focus' }))
+
+  await user.click(screen.getByRole('button', { name: 'Start' }))
+  await user.click(document.body)
+  await user.keyboard('2')
+  expect(screen.getByText('Focus session discarded.')).toBeInTheDocument()
+  expect(modes().getByRole('button', { name: 'Short break' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(modes().getByRole('button', { name: 'Focus' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+
+  // A paused session is offered back too, still paused; a second switch withdraws the first offer.
+  await user.click(screen.getByRole('button', { name: 'Pause' }))
+  await user.click(modes().getByRole('button', { name: 'Short break' }))
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
+  await user.click(modes().getByRole('button', { name: 'Short break' }))
+  await user.click(modes().getByRole('button', { name: 'Long break' }))
+  expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  await user.click(modes().getByRole('button', { name: 'Focus' }))
+  await user.click(screen.getByRole('button', { name: 'Start' }))
+
+  // Once the new mode's timer is used, the old session is no longer offered back.
+  await user.click(modes().getByRole('button', { name: 'Long break' }))
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Start' }))
+  expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
 })
 
 test('the Undo offer goes after 8 seconds unless held, and Reset today’s once the timer moves on', () => {
