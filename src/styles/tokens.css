@@ -1,0 +1,127 @@
+/*
+ * Themes. Only colour changes between themes; the pixel world (fonts, dither, 2px rules, no radius) never does.
+ * --neutral colours finished and over-estimate states: never the accent's hue.
+ * Every theme sets the same roles, and src/theme/theme.test.ts checks their contrast (WCAG 2.2 AA):
+ *   ink, muted, neutral on ground and panel ≥ 4.5 · on-accent on accent ≥ 4.5 · on-accent-strong on accent-strong ≥ 4.5
+ *   accent (focus ring, state) on ground and panel ≥ 3. --line is a decorative rule and never carries meaning.
+ * <html data-theme> is set before first paint by the inline script in index.html.
+ */
+
+/* Cyber Tomato (the user's palette). Also the default, and System in dark mode. */
+:root,
+[data-theme='cyber-tomato'] {
+  color-scheme: dark;
+  --ground: #0d0d0d; /* Obsidian Ink */
+  --panel: #1d1b22; /* Charcoal Plum */
+  --line: #383540; /* Slate Ash */
+  --ink: #fff1e6; /* Warm Cream */
+  --panel-ink: var(--ink);
+  --muted: #9e968f; /* derived */
+  --neutral: #9e968f;
+  --accent: #e63946; /* Tomato Pop */
+  --accent-strong: #a11d2b; /* Crimson Berry: hover and pressed */
+  --on-accent: #0d0d0d;
+  --on-accent-strong: #fff1e6;
+}
+
+/* Retro Handheld (the user's palette: #0A080D, #6E0D1C, #D91E36, #FF8A8A; the rest are derived helpers). */
+[data-theme='retro-handheld'] {
+  color-scheme: dark;
+  --ground: #0a080d;
+  --panel: #1a0f16; /* helper */
+  --line: #3a1a24; /* helper */
+  --ink: #ffecec; /* helper: the palette has no light text colour */
+  --panel-ink: var(--ink);
+  --muted: #ff8a8a;
+  --neutral: #b0a6aa; /* helper: a grey, so finished and over-estimate states never read as the red accent */
+  --accent: #d91e36;
+  --accent-strong: #6e0d1c;
+  --on-accent: #ffffff; /* helper */
+  --on-accent-strong: #ffecec;
+}
+
+/* Cozy Night Desk (the user's palette: #141218, #2A2430, #C94A4A, #E88D72, #F4EFEA; the rest are derived helpers). */
+[data-theme='cozy-night'] {
+  color-scheme: dark;
+  --ground: #141218;
+  --panel: #2a2430;
+  --line: #3d3544; /* helper */
+  --ink: #f4efea;
+  --panel-ink: var(--ink);
+  --muted: #b3aaa3; /* helper */
+  --neutral: #b3aaa3;
+  --accent: #c94a4a;
+  --accent-strong: #e88d72;
+  --on-accent: #000000; /* helper: the only text colour that passes on #C94A4A */
+  --on-accent-strong: #141218;
+}
+
+/* Light (derived from Cyber Tomato: obsidian ink on warm cream). Also System in light mode. */
+[data-theme='light'] {
+  color-scheme: light;
+  --ground: #fff1e6;
+  --panel: #fbe3d3;
+  --line: #d4b4a0;
+  --ink: #0d0d0d;
+  --panel-ink: var(--ink);
+  --muted: #5f5751;
+  --neutral: #5f5751;
+  --accent: #e63946;
+  --accent-strong: #a11d2b;
+  --on-accent: #0d0d0d;
+  --on-accent-strong: #fff1e6;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='system'] {
+    color-scheme: light;
+    --ground: #fff1e6;
+    --panel: #fbe3d3;
+    --line: #d4b4a0;
+    --ink: #0d0d0d;
+    --panel-ink: var(--ink);
+    --muted: #5f5751;
+    --neutral: #5f5751;
+    --accent: #e63946;
+    --accent-strong: #a11d2b;
+    --on-accent: #0d0d0d;
+    --on-accent-strong: #fff1e6;
+  }
+}
+
+:root {
+  --font-digits: 'Jersey 10', 'Silkscreen', monospace;
+  --font-label: 'Silkscreen', monospace;
+  --font-text: 'Pixelify Sans', system-ui, sans-serif;
+
+  --rule: 2px;
+  --u: 4px; /* every size is a multiple of this */
+  --step-1: 12px;
+  --step-2: 16px;
+  --step-3: 20px;
+  --step-4: 28px;
+  --step-hint: 14px; /* settings hints and field suffixes: Pixelify Sans, off the 4px type steps */
+}
+
+/* Ordered-dither tiles, 2px pixels. Declared wherever the colours are, so they resolve per theme. */
+:root,
+[data-theme] {
+  /* The logo's eyes and mouth are the darkest colour, its shine the lightest. */
+  --logo-face: var(--ground);
+  --logo-shine: var(--ink);
+  --dither-25: conic-gradient(from 270deg at 2px 2px, var(--accent) 25%, #0000 0) 0 0 / 4px 4px;
+  --dither-50: repeating-conic-gradient(var(--accent) 0 25%, var(--ground) 0 50%) 0 0 / 4px 4px;
+}
+
+/* After the shared block above, so these win: on a light ground the logo's face is the dark ink. */
+[data-theme='light'] {
+  --logo-face: var(--ink);
+  --logo-shine: var(--ground);
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='system'] {
+    --logo-face: var(--ink);
+    --logo-shine: var(--ground);
+  }
+}

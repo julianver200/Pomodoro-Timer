@@ -1,0 +1,1631 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step-2);
+  line-height: 1.5;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  scrollbar-color: var(--line) var(--ground);
+  caret-color: var(--accent);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: var(--rule) solid var(--accent);
+  outline-offset: var(--rule);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- shared atoms ---------- */
+
+.label,
+.heading,
+.btn,
+.link,
+.wordmark {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.label {
+  font-size: var(--step-1);
+  line-height: 16px;
+}
+
+/* Section headings (Tasks, Today, Settings) sit a step under the 20px wordmark. */
+.heading {
+  font-size: var(--step-2);
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 calc(var(--u) * 6);
+  border: var(--rule) solid var(--ink);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: var(--step-2);
+  cursor: pointer;
+  transition: background-color 120ms steps(2), color 120ms steps(2);
+}
+
+/* Hover colours only where a real hover exists; after a tap on touch screens they would stick. */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+
+.btn:active:not(:disabled) {
+  translate: 0 var(--rule);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  color: color-mix(in srgb, var(--ink) 45%, var(--ground));
+  border-color: color-mix(in srgb, var(--ink) 45%, var(--ground));
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn--primary:active:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent-strong);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: var(--on-accent-strong);
+  }
+}
+
+.btn--primary:disabled {
+  background: transparent;
+}
+
+.btn--lg {
+  min-height: 64px;
+  min-width: 176px;
+  font-size: var(--step-3);
+}
+
+.btn--sm {
+  min-height: 40px;
+  padding: 0 calc(var(--u) * 4);
+  font-size: var(--step-1);
+}
+
+/* A button's pixel icon shows only where its label gives way (phones, below). */
+.btn__icon {
+  display: none;
+}
+
+/* Tertiary (Focus view, Settings): a Slate Ash frame at rest, so only the timer's controls are drawn at full ink. */
+.btn--tertiary {
+  border-color: var(--line);
+}
+
+@media (hover: hover) {
+  .btn--tertiary:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+}
+
+.link {
+  padding: 0 0 var(--rule);
+  border: 0;
+  border-bottom: var(--rule) solid currentColor;
+  background: none;
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 calc(var(--u) * 4);
+  border: var(--rule) solid var(--ink);
+  background: var(--ground);
+  color: var(--ink);
+  font: 18px/1 var(--font-text);
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.checkbox {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: var(--rule) solid var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Keys are the legend's ink words; its descriptions stay muted. No frames: seven boxes were a band of noise. */
+kbd {
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+}
+
+/* ---------- shell ---------- */
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap; /* on narrow phones the buttons take their own line */
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3) calc(var(--u) * 4);
+  padding: calc(var(--u) * 5) clamp(16px, 3.4vw, 48px);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+/* The logo and the name: the tomato at 32px keeps each art pixel at the world's 2px. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.tomato {
+  display: block;
+  flex: none;
+}
+
+.tomato__body {
+  fill: var(--accent);
+}
+
+.tomato__shade {
+  fill: var(--accent-strong);
+}
+
+.tomato__shine {
+  fill: var(--logo-shine);
+}
+
+.tomato__leaf {
+  fill: var(--neutral);
+}
+
+.tomato__face {
+  fill: var(--logo-face);
+}
+
+.wordmark {
+  margin: 0; /* the page's h1 */
+  font-size: var(--step-3);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 896fr) minmax(336px, 392fr);
+  gap: calc(var(--u) * 14);
+  align-items: start;
+  align-content: start;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: calc(var(--u) * 12) clamp(16px, 3.4vw, 48px);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3) calc(var(--u) * 8);
+  padding: calc(var(--u) * 5) clamp(16px, 3.4vw, 48px);
+  border-top: var(--rule) solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.footer__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+}
+
+.footer__keys span {
+  white-space: nowrap;
+}
+
+/* No legend on touch screens: there is usually no keyboard to use it with. */
+@media (hover: none) {
+  .footer__keys {
+    display: none;
+  }
+}
+
+/* The same 2px underline as .link. */
+.footer a {
+  padding-bottom: var(--rule);
+  border-bottom: var(--rule) solid currentColor;
+  color: inherit;
+  text-decoration: none;
+}
+
+.timer-area {
+  min-width: 0;
+}
+
+/* ---------- focus view: the timer alone, filling the window ---------- */
+
+.topbar__actions {
+  display: flex;
+  gap: calc(var(--u) * 3);
+}
+
+.app--focus .topbar,
+.app--focus .modes:not(.presets > .modes),
+.app--focus .side,
+.app--focus .today,
+.app--focus .footer {
+  display: none;
+}
+
+.app--focus .layout {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: calc(var(--u) * 6);
+}
+
+.app--focus .timer-area,
+.app--focus .timer {
+  display: flex;
+  flex-direction: column;
+}
+
+.app--focus .timer-area {
+  min-height: calc(100dvh - var(--u) * 12);
+}
+
+.app--focus .timer,
+.app--focus .panel {
+  flex: 1;
+}
+
+.app--focus .panel__time {
+  align-self: center;
+  /* As wide as the panel allows, capped by the window height left after the bar, NOW line and controls. */
+  font-size: max(64px, min(52cqi, calc((100dvh - 320px) * 0.75)));
+}
+
+/* With the recall card open, the countdown gives up the card's height so the card stays in the window. */
+.app--focus .timer-area:has(.recall) .panel {
+  min-height: 0;
+}
+
+.app--focus .timer-area:has(.recall) .panel__time {
+  font-size: max(64px, min(52cqi, calc((100dvh - 720px) * 0.75)));
+}
+
+.app--focus .now .pip {
+  width: 16px;
+  height: 16px;
+}
+
+.focusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 3);
+  margin-bottom: calc(var(--u) * 6);
+}
+
+.focusbar__title:focus {
+  outline: none;
+}
+
+.focusbar__actions {
+  display: flex;
+  gap: calc(var(--u) * 3);
+}
+
+/* ---------- toasts (update prompt, undo): a quiet bar, never a modal ---------- */
+
+.toast {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  max-width: calc(100vw - 32px);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  border: var(--rule) solid var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.toast__text {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Undo sits bottom-left, clear of the update prompt; where they meet (phones) the short-lived Undo is on top. */
+.toast--undo {
+  inset: auto auto 16px 16px;
+  z-index: 11;
+}
+
+/* ---------- modes ---------- */
+
+.modes {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  border: var(--rule) solid var(--ink);
+  margin-bottom: calc(var(--u) * 4);
+}
+
+.mode {
+  min-height: 44px;
+  padding: 0 calc(var(--u) * 7);
+  border: 0;
+  border-left: var(--rule) solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.mode:first-child {
+  border-left: 0;
+}
+
+@media (hover: hover) {
+  .mode:hover {
+    background: color-mix(in srgb, var(--ink) 10%, var(--ground));
+  }
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- timer panel (the 30% block) ---------- */
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: calc(var(--u) * 8);
+  min-height: clamp(240px, 40vh, 400px);
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 5.5vw, 80px) clamp(24px, 4vw, 56px);
+  container-type: inline-size;
+  border: var(--rule) solid var(--line);
+  background: var(--panel);
+  color: var(--panel-ink);
+  overflow: hidden;
+}
+
+/* Signature: elapsed time as an ordered dither that advances in whole 4px columns. */
+.panel__elapsed {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--elapsed) * 100%);
+  width: round(down, calc(var(--elapsed) * 100%), 4px);
+  background: var(--dither-25);
+  box-shadow: inset calc(var(--rule) * -1) 0 0 var(--accent);
+}
+
+.panel__time,
+.now {
+  position: relative; /* above the dither */
+}
+
+.panel__time {
+  font-family: var(--font-digits);
+  font-size: clamp(64px, 52cqi, 260px); /* "25:00" is about 1.7em wide */
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The checkbox and label sit on the task's first line, not the middle of a wrapped title. */
+.now {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 5);
+  min-width: 0;
+}
+
+.now__label {
+  margin-top: var(--u); /* its 24px line centred on the 32px box */
+  font-family: var(--font-label);
+  font-size: var(--step-2);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.now__task {
+  min-width: 0;
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.15;
+  font-weight: 500;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+
+/* The NOW task with its start cue and squares under it. */
+.now__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--u);
+  min-width: 0;
+}
+
+.now__text .pips {
+  margin-top: var(--u);
+}
+
+/* In the main view a long NOW task stops at two lines (the focus view shows it whole). */
+.app:not(.app--focus) .now__task {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.now__cue {
+  margin: 0;
+  color: var(--muted);
+  font: 16px/1.25 var(--font-text);
+  overflow-wrap: break-word;
+}
+
+.app--focus .now__cue {
+  font-size: clamp(16px, 1.6vw, 20px); /* always under the NOW task's size */
+}
+
+.now__task--empty {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.checkbox--now {
+  width: 32px;
+  height: 32px;
+  border-color: var(--panel-ink);
+}
+
+.timer__bar {
+  margin-top: calc(var(--u) * 6);
+}
+
+.timer__actions {
+  display: flex;
+  gap: calc(var(--u) * 4);
+}
+
+/* ---------- side column ---------- */
+
+.side {
+  min-width: 0;
+}
+
+.tasks__form {
+  display: flex;
+  margin-top: calc(var(--u) * 6);
+}
+
+.tasks__form .input {
+  flex: 1;
+  border-right: 0;
+}
+
+.tasks__list {
+  margin: calc(var(--u) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Past four tasks the list scrolls (TaskList sets data-scroll and max-height). The side padding,
+ * cancelled by a negative margin, keeps the grip's overhang and focus outlines inside the clip and
+ * leaves the scrollbar a lane of its own.
+ */
+.tasks__list[data-scroll] {
+  overflow-y: auto;
+  margin-inline: calc(var(--u) * -3);
+  padding-inline: calc(var(--u) * 3);
+}
+
+/* A square pixel scrollbar: a 50% dither thumb that goes solid under the pointer. */
+.tasks__list[data-scroll]::-webkit-scrollbar {
+  width: 8px;
+}
+.tasks__list[data-scroll]::-webkit-scrollbar-track {
+  background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat;
+}
+.tasks__list[data-scroll]::-webkit-scrollbar-thumb {
+  background: var(--dither-50);
+  border-radius: 0;
+}
+.tasks__list[data-scroll]::-webkit-scrollbar-thumb:hover,
+.tasks__list[data-scroll]::-webkit-scrollbar-thumb:active {
+  background: var(--accent);
+}
+.tasks__list[data-scroll]::-webkit-scrollbar-button {
+  display: none;
+}
+/* Chrome ignores the rules above while scrollbar-color is set (the page sets it), so unset it there. */
+@supports selector(::-webkit-scrollbar) {
+  .tasks__list[data-scroll] {
+    scrollbar-color: auto;
+  }
+}
+/* Firefox has no pseudo-elements: a thin bar in the theme's colours. */
+@supports not selector(::-webkit-scrollbar) {
+  .tasks__list[data-scroll] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--line);
+  }
+}
+
+/*
+ * Row controls line up on the task's first line, not the middle of the row: the text's first line is centred
+ * 28px down (8px body padding + 8px button padding + half its 22.5px line), and each control is placed to match.
+ */
+.task {
+  display: flex;
+  flex-wrap: wrap; /* only the expanded notes wrap, onto a line of their own */
+  align-items: flex-start;
+  gap: calc(var(--u) * 4);
+  min-height: 56px;
+  border-bottom: var(--rule) solid var(--line);
+}
+
+/* Reorder: a pixel grip; only the grip takes touch drags, so the list still scrolls. */
+.task__handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 40px;
+  margin-top: calc(var(--u) * 2);
+  margin-left: calc(var(--u) * -2);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+@media (hover: hover) {
+  .task__handle:hover {
+    color: var(--ink);
+  }
+}
+
+.task[data-dragging] {
+  background: var(--panel);
+}
+
+.task[data-dragging] .task__handle {
+  color: var(--accent);
+  cursor: grabbing;
+}
+
+.tasks__list[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.task[data-drop='before'] {
+  box-shadow: inset 0 var(--rule) 0 var(--accent);
+}
+
+.task[data-drop='after'] {
+  border-bottom-color: var(--accent);
+}
+
+.task__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--u);
+  padding: calc(var(--u) * 2) 0;
+}
+
+.task__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 3);
+}
+
+.task__text {
+  min-width: 0;
+  padding: calc(var(--u) * 2) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 18px/1.25 var(--font-text);
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: text;
+}
+
+/* The NOW row is a one-line handle; the timer panel shows the task in full. */
+.task[data-now='true'] .task__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+
+.task__meta:empty {
+  display: none;
+}
+
+.task[data-done='true'] .task__text {
+  color: var(--neutral);
+  text-decoration: line-through;
+  text-decoration-thickness: var(--rule);
+}
+
+/* The NOW row's marker: ink caps in the meta line. The timer panel is where NOW is shown in full. */
+.task__now {
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/*
+ * The planning controls (estimate, When?) show on the row being pointed at or focused, and always on the NOW row.
+ * Opacity, not display: keyboard users still tab to them, and rows keep their height.
+ * Touch screens have no hover, so they always show there.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .task {
+    position: relative;
+  }
+  .task__meta > .select,
+  .task__when {
+    opacity: 0;
+    transition: opacity 120ms steps(2);
+  }
+  /*
+   * A row with nothing of its own to show under the text (no squares, result, notes or NOW) keeps no blank line:
+   * its estimate and When? float at the end of the first line, on the ground colour, while the row is pointed at or focused.
+   */
+  .task:not([data-now='true']) .task__meta:not(:has(.pips, .task__took, .task__notes-toggle)) {
+    position: absolute;
+    top: calc(var(--u) * 2);
+    right: 44px; /* clear of the delete button */
+    padding-left: calc(var(--u) * 2);
+    background: var(--ground);
+    opacity: 0; /* its ground fill would otherwise cover the end of the text at rest */
+  }
+  /* Same compound as the rule above, so these win it. */
+  .task:is(:hover, :focus-within) .task__meta:not(:has(.pips, .task__took, .task__notes-toggle)) {
+    opacity: 1;
+  }
+  .task[data-dragging] .task__meta:not(:has(.pips, .task__took, .task__notes-toggle)) {
+    background: var(--panel);
+  }
+  /* While the row's text or cue is being edited, the floating controls stay out of the field's way. */
+  .task:has(.input--inline) .task__meta:not(:has(.pips, .task__took, .task__notes-toggle)) {
+    display: none;
+  }
+  .task:hover .task__meta > .select,
+  .task:hover .task__when,
+  .task:focus-within .task__meta > .select,
+  .task:focus-within .task__when,
+  .task[data-now='true'] .task__meta > .select,
+  .task[data-now='true'] .task__when {
+    opacity: 1;
+  }
+}
+
+.input--inline {
+  min-height: 40px;
+}
+
+/* Selects carry a pixel chevron so they read as menus, on touch too. */
+.select {
+  position: relative;
+  display: inline-flex;
+}
+
+.select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--u) * 2);
+  width: 14px;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1H0zM5 0h2v1H5zM1 1h2v1H1zM4 1h2v1H4zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+.select:has(.estimate--form)::after,
+.select:has(.input--select)::after,
+.select:focus-within::after {
+  background: var(--ink);
+}
+
+@media (hover: hover) {
+  .select:hover::after {
+    background: var(--ink);
+  }
+}
+
+.select .estimate,
+.select .input--select {
+  padding-right: calc(var(--u) * 7);
+}
+
+.select:has(.input--select) {
+  display: flex;
+}
+
+.select .input--select {
+  width: 100%;
+}
+
+/* Estimate: a quiet native select that reads as a Silkscreen label until it's used. */
+.estimate {
+  appearance: none;
+  min-height: 28px;
+  padding: 0 calc(var(--u) * 2);
+  border: var(--rule) solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.estimate:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .estimate:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+}
+
+.estimate option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.estimate--form {
+  min-height: 48px;
+  border: var(--rule) solid var(--ink);
+  border-right: 0;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* Pomodoros per task: done is accent (state), still-to-do is outlined, over the estimate is a neutral dither. */
+.pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--u);
+}
+
+.pip {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: var(--rule) solid var(--accent);
+  background: var(--accent);
+}
+
+.pip--todo {
+  border-color: var(--neutral);
+  background: transparent;
+}
+
+.pip--over {
+  border-color: var(--neutral);
+  background: repeating-conic-gradient(var(--neutral) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+}
+
+/* With no squares yet, the estimate lines up with the task text. */
+.task__meta > .select:first-child {
+  margin-left: calc(var(--u) * -2);
+}
+
+/* A finished task's squares step back with its text; red stays for live state. */
+.task[data-done='true'] .pip--done {
+  border-color: var(--neutral);
+  background: var(--neutral);
+}
+
+.pips__more {
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+}
+
+.now .pip {
+  width: 12px;
+  height: 12px;
+}
+
+.task__check {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: start center;
+  width: 44px;
+  margin-inline: calc(var(--u) * -3); /* the box keeps its place; only the tap area grows */
+  padding-top: calc(var(--u) * 4 + var(--rule)); /* the 20px box centred on the first text line */
+  cursor: pointer;
+}
+
+.task__delete {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: calc(var(--u) * 2);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .task__delete:hover {
+    color: var(--accent);
+  }
+}
+
+.tasks__empty,
+.today__empty {
+  color: var(--muted);
+}
+
+.tasks__empty {
+  margin-top: calc(var(--u) * 4);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+}
+
+.tasks__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  margin-top: calc(var(--u) * 5);
+}
+
+.tasks__footer .label {
+  color: var(--muted);
+}
+
+/*
+ * Today: one line under the timer's controls, with the cycle caption beside the squares (both say where the day
+ * stands), so a finished session stamps where the eye already is.
+ */
+.today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start; /* the heading stays on the first line when the squares and caption wrap */
+  gap: calc(var(--u) * 2) calc(var(--u) * 5);
+  margin-top: calc(var(--u) * 6);
+}
+
+.today__body {
+  display: flex;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+  min-width: 0;
+}
+
+/* The caption is a sentence, so it is Pixelify Sans (the Three Faces Rule), muted. */
+.today__caption,
+.today__empty {
+  color: var(--muted);
+  font: 16px/1.5 var(--font-text);
+}
+
+.today .label {
+  color: var(--muted);
+}
+
+.squares {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+.sq {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: var(--rule) solid var(--accent);
+  background: var(--accent);
+}
+
+.sq--short {
+  border-color: var(--ink);
+  background: var(--dither-50);
+}
+
+.sq--long {
+  border-color: var(--ink);
+  background: var(--ground);
+}
+
+/* The one authored moment: a finished session stamps in. */
+.sq--new {
+  animation: stamp 360ms steps(3, end) both;
+}
+
+@keyframes stamp {
+  from {
+    scale: 2.5;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+.squares__more {
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+}
+
+/* ---------- study features: goal, estimate feedback, notes, recall card ---------- */
+
+/* A reached goal is a state that is on, so it takes the NOW tag's accent block. */
+.today .today__goal[data-reached] {
+  padding: 2px var(--u);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* "I'll start when…": quiet like the estimate select, so a row of open tasks doesn't shout. */
+.task__when {
+  color: var(--muted);
+}
+
+.task__when:hover {
+  color: var(--ink);
+}
+
+.task__cue {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 16px/1.25 var(--font-text);
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: text;
+}
+
+.task__cue:hover {
+  color: var(--ink);
+}
+
+/* How a finished task went against its plan: finished states are neutral, never the accent. */
+.task__took {
+  color: var(--neutral);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.notes {
+  display: grid;
+  flex: 0 0 100%;
+  gap: calc(var(--u) * 3);
+  margin: 0;
+  /* Lined up under the task text: 68px past the grip and checkbox, 36px with no grip (a single task). */
+  padding: 0 0 calc(var(--u) * 4) calc(var(--u) * 9);
+  list-style: none;
+}
+
+.task:has(.task__handle) > .notes {
+  padding-left: calc(var(--u) * 17);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--u) calc(var(--u) * 3);
+}
+
+.note__time {
+  color: var(--muted);
+}
+
+.note__delete {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.note__text {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 16px/1.5 var(--font-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* The recall card: the panel plane under the timer, no motion (the session stamp stays the one moment). */
+.recall {
+  display: grid;
+  gap: calc(var(--u) * 4);
+  margin-top: calc(var(--u) * 8);
+  padding: calc(var(--u) * 6) clamp(16px, 4vw, 32px);
+  border: var(--rule) solid var(--line);
+  background: var(--panel);
+  color: var(--panel-ink);
+}
+
+.recall form {
+  display: grid;
+  gap: calc(var(--u) * 4);
+}
+
+.recall__hint {
+  margin: 0;
+  color: var(--muted);
+  font: 16px/1.5 var(--font-text);
+}
+
+.recall__task {
+  color: var(--panel-ink);
+  overflow-wrap: break-word;
+}
+
+.recall__box {
+  width: 100%;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.recall__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.recall__count {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+/* ---------- settings dialog ---------- */
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--rule) solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--ground) 80%, transparent);
+}
+
+.settings {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 8);
+}
+
+.settings__group {
+  display: grid;
+  gap: calc(var(--u) * 4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings__group legend {
+  margin-bottom: calc(var(--u) * 3);
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+}
+
+.presets .modes {
+  margin-bottom: 0;
+}
+
+.presets .mode {
+  padding: 0 calc(var(--u) * 4);
+}
+
+.presets__custom {
+  color: var(--muted);
+}
+
+/* Narrow dialogs: three equal columns whose labels wrap, never a segment orphaned on a second line. */
+@media (max-width: 520px) {
+  .presets .modes {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: 100%;
+  }
+  .presets .mode {
+    padding: calc(var(--u) * 2);
+    line-height: 16px;
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr 96px auto;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.input--num {
+  width: 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+.field__suffix {
+  font-size: var(--step-hint);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--u) * 2) calc(var(--u) * 3);
+  cursor: pointer;
+}
+
+.check__hint {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: var(--step-hint);
+}
+
+/* Theme picker: each option is a tile in its own colours; the chosen one gets an accent frame. */
+.themes {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: calc(var(--u) * 3);
+}
+
+.theme-option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: calc(var(--u) * 2);
+  justify-items: start;
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.theme-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  padding: var(--rule);
+  border: var(--rule) solid var(--line);
+}
+
+@media (hover: hover) {
+  .theme-option:hover .swatch {
+    border-color: var(--ink);
+  }
+}
+
+.theme-option:has(input:checked) .swatch {
+  border-color: var(--accent);
+}
+
+.theme-option__name {
+  margin-left: calc(var(--u) * -1);
+  padding: 0 var(--u);
+}
+
+/* The chosen theme: accent frame and an accent-filled name, stronger than the focus ring. */
+.theme-option:has(input:checked) .theme-option__name {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.theme-option:has(input:focus-visible) .swatch {
+  outline: var(--rule) solid var(--ink);
+  outline-offset: calc(var(--rule) * 2);
+}
+
+/* Each swatch is a tiny timer panel in its theme: panel colour, an elapsed dither strip, an ink digit. */
+.swatch__half {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: calc(var(--u) * 1.5);
+  border: var(--rule) solid var(--line);
+  background: var(--panel);
+}
+
+.swatch__half::before {
+  content: '';
+  position: absolute;
+  inset: 0 55% 0 0;
+  background: var(--dither-25);
+  box-shadow: inset calc(var(--rule) * -1) 0 0 var(--accent);
+}
+
+.swatch__ink {
+  position: relative;
+  width: 8px;
+  height: 12px;
+  background: var(--ink);
+}
+
+.sound-row {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.sound-row__value {
+  min-width: 56px;
+  font-family: var(--font-label);
+  font-size: var(--step-1);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.input--select {
+  appearance: none;
+  min-height: 40px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.input--select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* Volume: a square pixel thumb on a 4px track; the filled part is the accent. */
+.range {
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--ink);
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  background: var(--ink);
+}
+
+.range::-moz-range-progress {
+  height: 4px;
+  background: var(--accent);
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: var(--rule) solid var(--ink);
+  background: var(--accent);
+}
+
+.range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: var(--rule) solid var(--ink);
+  border-radius: 0;
+  background: var(--accent);
+}
+.settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 3);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--u) * 10);
+  }
+}
+
+@media (max-width: 520px) {
+  /* One top-bar row: the buttons become 40px pixel icons, their labels kept for screen readers. */
+  .topbar {
+    flex-wrap: nowrap;
+    padding-block: calc(var(--u) * 4);
+  }
+  .topbar__actions .btn {
+    width: 40px;
+    padding: 0;
+  }
+  .btn__icon {
+    display: block;
+  }
+  /* The .sr-only declarations, applied only here: the label stays the button's accessible name. */
+  .btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .layout {
+    padding-block: calc(var(--u) * 6);
+  }
+  .panel {
+    min-height: 0;
+  }
+  /* Phones: the checkbox and label on one line, the task full width under them. */
+  .now {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: calc(var(--u) * 3);
+  }
+  .now__label {
+    margin-top: 0;
+  }
+  .now__text {
+    flex-basis: 100%;
+  }
+  .checkbox--now {
+    width: 24px;
+    height: 24px;
+  }
+  .mode {
+    flex: 1 1 auto;
+    padding: 0 calc(var(--u) * 3);
+  }
+  .modes {
+    width: auto;
+  }
+  .timer__actions {
+    width: 100%;
+  }
+  .timer__actions .btn {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  /* With +5 min there are three buttons in the row: a step down in size so every label stays on one line. */
+  .timer__actions:has(> :nth-child(3)) .btn {
+    padding-inline: calc(var(--u) * 2);
+    font-size: var(--step-2);
+  }
+  .field {
+    grid-template-columns: 1fr 80px;
+  }
+  /* The suffix finishes the label ("Long break after / focus sessions"), so it sits under it, beside the input. */
+  .field:has(.field__suffix) {
+    row-gap: 0;
+  }
+  .field:has(.field__suffix) .input--num {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .field__suffix {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .input--num {
+    width: 80px;
+  }
+}
+
+/*
+ * Touch: every task-row control gets a 44px tap area. Most grow invisibly past their drawn size,
+ * so the pixel layout is the same as with a mouse; the text button and estimate grow the row slightly.
+ */
+@media (pointer: coarse) {
+  .task__handle,
+  .task__delete,
+  .tasks__footer .link,
+  .task__notes-toggle,
+  .task__when,
+  .note__delete {
+    position: relative;
+  }
+  .task__handle::before,
+  .task__delete::before,
+  .tasks__footer .link::before,
+  .task__notes-toggle::before,
+  .task__when::before,
+  .note__delete::before {
+    content: '';
+    position: absolute;
+  }
+  .task__handle::before {
+    inset: -2px -4px; /* 32 by 44 */
+  }
+  .task__delete::before {
+    inset: -2px; /* 44 by 44 */
+  }
+  .tasks__footer .link::before,
+  .task__notes-toggle::before,
+  .task__when::before,
+  .note__delete::before {
+    inset: -12px -4px;
+  }
+  .task__text,
+  .task__cue {
+    min-height: 44px;
+  }
+  .task__meta .estimate {
+    /* 44px to tap, 28px in the layout: it grows into the row's bottom padding, not into the text button above. */
+    min-height: 44px;
+    margin-top: calc(var(--u) * -1);
+    margin-bottom: calc(var(--u) * -3);
+  }
+  .input--inline {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
